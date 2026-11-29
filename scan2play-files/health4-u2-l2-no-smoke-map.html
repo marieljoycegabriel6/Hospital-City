@@ -280,7 +280,7 @@ function sayCard(p,label,onDone){
   const btns=h=>{$('sbtns').innerHTML=h};
   const target=(hit)=>{$('target').innerHTML=words.map((w,i)=>`<span class="w ${hit?hit[i]?'hit':'miss':''}">${esc(w)}</span>`).join('')+'.'};
   const idle=(msg)=>{st('now','');target();$('heard').innerHTML='';$('smsg').innerHTML=msg||'Press 🎤 and say the sentence. <span class="zh" style="font-size:32px">按 🎤 說出句子</span>';
-    btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y mic" id="talk">🎤 Say it</button>${canCheck?'':'<button class="btn r" id="skipChk">🔴 Record it ➜</button>'}`);
+    btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y mic" id="talk">🎤 Say it</button>${canCheck&&!tries?'':'<button class="btn r" id="skipChk">🔴 Record it ➜</button>'}`);
     $('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('talk').onclick=listen;if($('skipChk'))$('skipChk').onclick=recordStep};
   const listen=()=>{$('smsg').innerHTML='👂 Listening… speak now! <span class="zh" style="font-size:32px">請說！</span>';btns('<button class="btn" disabled>👂 …</button>');$('heard').innerHTML='';
     S.listen({lang:'en-US',maxAlternatives:5,maxSeconds:8}).then(h=>{tries++;const r=check(p,h);heardText=h.text||'';correct=r.ok;
@@ -289,11 +289,11 @@ function sayCard(p,label,onDone){
       if(r.ok){beep(660,.12,3,'triangle');st('ok','now');$('smsg').innerHTML='⭐ Great! You said it right! <span class="zh" style="font-size:32px">說對了！</span>';
         btns('<button class="btn r" id="recGo">🔴 Record it</button>');$('recGo').onclick=recordStep}
       else{beep(260,.2);const miss=r.T.filter((w,i)=>!r.a.tHit[i]);
-        $('smsg').innerHTML=`Check the <span style="color:var(--red)">red</span> word${miss.length>1?'s':''}: <b>${esc(miss.join(', '))}</b>. Try again! <span class="zh" style="font-size:32px">再試一次</span>`;
-        btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y" id="talk">🎤 Try again</button>${tries>=3?'<button class="btn r" id="recGo">🔴 Record it ➜</button>':''}`);
+        $('smsg').innerHTML=`Check the <span style="color:var(--red)">red</span> word${miss.length>1?'s':''}: <b>${esc(miss.join(', '))}</b>. Try again, or record it. <span class="zh" style="font-size:32px">再試一次，或直接錄音</span>`;
+        btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y" id="talk">🎤 Try again</button><button class="btn r" id="recGo">🔴 Record it ➜</button>`);
         $('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('talk').onclick=listen;if($('recGo'))$('recGo').onclick=recordStep}
     }).catch(e=>{const n=e&&e.name;
-      if(n==='NoSpeechError'){idle('🤔 I didn’t hear you. Speak loud and clear! <span class="zh" style="font-size:32px">大聲一點！</span>');return}
+      if(n==='NoSpeechError'){tries++;idle('🤔 I didn’t hear you. Speak loud and clear! <span class="zh" style="font-size:32px">大聲一點！</span>');return}
       canCheck=false;idle(n==='NotAllowedError'?'🎤 Please allow the microphone, then try again. Or record it now.':'This iPad can’t check speech right now. Just record it! <span class="zh" style="font-size:32px">直接錄音</span>')})};
   const recordStep=()=>{st(correct?'ok':'', 'now');$('smsg').innerHTML='Press 🔴 and say the sentence. <span class="zh" style="font-size:32px">按 🔴 錄音</span>';
     btns('<button class="btn" id="hear">🔊 Listen</button><button class="btn r mic" id="recStart">🔴 Record</button>');$('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('recStart').onclick=startRec};
