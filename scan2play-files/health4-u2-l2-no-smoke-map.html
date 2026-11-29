@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No-Smoke Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@800;900&family=Noto+Sans+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, friendly comic-book game for one 9-year-old on an iPad
+   IDEA: the Vape Detective town map; Level 1 lock each no-smoking place and say it, Level 2 draw your own place and say it
+   PICTURE: comic town with roads, Smoke the cloud peeking from buildings, a drawing board
+   COLOUR and TYPE: grass green, ink #1d1b2f, paper #fffaf0, sun yellow, red; Baloo 2 + Nunito + Noto Sans TC
+   LAYOUT: fixed 1600x1000 stage scaled to the screen; drifting smoke behind; a big "Say it" card pops over the map */
+:root{--ink:#1d1b2f;--paper:#fffaf0;--sun:#ffd23f;--red:#ef4b4b;--blue:#2f7de1;--green:#3fb565;--ok:#1e9e55}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1f6b45;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{font-family:Nunito,"Noto Sans TC","PingFang TC",sans-serif;font-weight:900;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:1000px;transform:translate(-50%,-50%) scale(var(--k,.5));overflow:hidden;
+  background:var(--green);background-image:radial-gradient(rgba(0,0,0,.09) 2.5px,transparent 3px);background-size:26px 26px}
+.zh{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:700}
+h1,h2,.big{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;line-height:1;margin:0}
+.light{color:#fff;text-shadow:4px 4px 0 var(--ink)}
+.btn{white-space:nowrap;font:inherit;font-size:40px;color:var(--ink);background:var(--paper);border:6px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);padding:12px 32px;cursor:pointer}
+.btn:active{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--ink)}
+.btn:focus-visible{outline:8px solid #fff;outline-offset:4px}
+.btn:disabled{opacity:.45}
+.btn.y{background:var(--sun)}.btn.g{background:var(--ok);color:#fff}.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}
+.panel{background:var(--paper);border:7px solid var(--ink);border-radius:34px;box-shadow:12px 12px 0 var(--ink)}
+.scr{position:absolute;inset:0;z-index:1;display:none}
+.scr.on{display:flex}
+.hidden{display:none!important}
+/* smoke */
+.smoke{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.puff{position:absolute;bottom:-420px;left:var(--x);width:var(--w);height:var(--w);border-radius:50%;opacity:.5;
+  background:radial-gradient(circle,rgba(var(--c),.95) 0,rgba(var(--c),.55) 40%,rgba(var(--c),0) 70%);filter:blur(12px);animation:drift var(--d) linear var(--dl) infinite}
+.puff:before,.puff:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.puff:before{width:70%;height:70%;left:-35%;top:20%}.puff:after{width:60%;height:60%;right:-30%;top:5%}
+@keyframes drift{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.75}50%{transform:translate(var(--sx),-700px) scale(1.1)}85%{opacity:.6}100%{transform:translate(calc(var(--sx)*-.6),-1500px) scale(1.7);opacity:0}}
+/* start */
+#start{flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center}
+.levels{display:flex;gap:40px}
+.levels .panel{padding:24px 40px;width:520px;text-align:left}
+.levels .panel b{font-family:"Baloo 2";font-size:52px;display:block;line-height:1.05}
+.levels .panel div{font-size:32px;line-height:1.3;margin-top:8px}
+/* level 1 */
+#l1{padding:34px 40px;gap:34px}
+.map{position:relative;width:960px;height:932px;background:#8fd9a0;border:7px solid var(--ink);border-radius:36px;box-shadow:12px 12px 0 var(--ink);overflow:hidden;flex:none}
+.road{position:absolute;background:#5b5f6e;border:4px solid var(--ink)}
+.road:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 30px,#fff 30px 60px) center/100% 6px no-repeat}
+.road.v:after{background:repeating-linear-gradient(0deg,transparent 0 30px,#fff 30px 60px) center/6px 100% no-repeat}
+.tree{position:absolute;font-size:60px}
+.bld{position:absolute;width:270px;height:250px;background:var(--paper);border:6px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);text-align:center;font:inherit;font-size:40px;padding:10px;color:var(--ink);line-height:1.05;cursor:pointer}
+.bld .em{font-size:100px;display:block;line-height:1.2}
+.bld .zh{font-size:32px}
+.bld .peek{position:absolute;left:-46px;top:-40px;width:130px;animation:wig 1.2s ease-in-out infinite}
+.bld .no{position:absolute;inset:0;margin:auto;width:200px;display:none;opacity:.92}
+.bld.on .no{display:block;animation:thump .4s ease-out}
+.bld.on .peek{animation:flee .7s ease-in forwards}
+.bld.on{background:#e9fbe9}
+.bld .star{position:absolute;right:-16px;bottom:-20px;font-size:56px;display:none}
+.bld.done .star{display:block}
+.bld.hot{outline:10px solid var(--sun);outline-offset:4px}
+.pickable .bld:not(.on){animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:8px 8px 0 var(--ink),0 0 0 10px rgba(255,210,63,.8)}}
+@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes thump{from{transform:scale(2.2) rotate(-12deg);opacity:0}to{transform:none}}
+@keyframes flee{to{transform:translate(-200px,-300px) rotate(-60deg) scale(.3);opacity:0}}
+.side{flex:1;display:flex;flex-direction:column;gap:26px}
+.me{padding:18px 24px;font-family:"Baloo 2";font-size:44px;line-height:1.1;text-align:center}
+.me .stars{font-size:40px;min-height:50px;letter-spacing:-4px}
+.turn{padding:24px 26px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.turn .do{font-size:40px;line-height:1.2}
+.sign{width:220px;height:220px;cursor:grab;touch-action:none;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+#drag{position:fixed;z-index:50;pointer-events:none;display:none}
+/* say card */
+#say{position:absolute;inset:0;z-index:8;background:rgba(29,27,47,.6);display:none;align-items:center;justify-content:center}
+#say.on{display:flex}
+#say .panel{width:1300px;padding:34px 50px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.steps{display:flex;gap:16px;font-size:30px}
+.steps span{border:5px solid var(--ink);border-radius:99px;padding:4px 22px;background:#fff;opacity:.5}
+.steps span.now{opacity:1;background:var(--sun)}.steps span.ok{opacity:1;background:#bdf0cf}
+.target{font-family:"Baloo 2";font-size:84px;line-height:1.1}
+.target .w{display:inline-block;margin:0 10px;padding:0 6px;border-radius:12px}
+.target .w.hit{background:#bdf0cf;color:var(--ok)}
+.target .w.miss{background:#ffd5d5;color:var(--red);text-decoration:underline wavy;text-decoration-thickness:4px}
+.heard{font-size:40px;line-height:1.3;min-height:52px}
+.heard .x{color:var(--red);background:#ffd5d5;border-radius:8px;padding:0 8px;text-decoration:line-through}
+.heard .n{color:var(--ok)}
+.msg{font-size:40px;line-height:1.25;min-height:50px}
+.row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.mic{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.recdot{display:inline-block;width:30px;height:30px;border-radius:50%;background:var(--red);margin-right:10px;animation:pulse .8s infinite}
+/* level 2: pick */
+#pick{flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+.picks{display:grid;grid-template-columns:repeat(3,330px);gap:30px}
+.picks button{font:inherit;font-size:44px;background:var(--paper);border:6px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);padding:16px;cursor:pointer;line-height:1.1}
+.picks button span{font-size:110px;display:block;line-height:1.2}
+/* level 2: draw */
+#draw{padding:30px 40px;gap:30px}
+.board{flex:none;width:1000px;display:flex;flex-direction:column;gap:18px}
+#cv{width:1000px;height:700px;background:#fff;border:7px solid var(--ink);border-radius:30px;box-shadow:12px 12px 0 var(--ink);touch-action:none;cursor:crosshair;display:block}
+.tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sw{width:64px;height:64px;border-radius:50%;border:5px solid var(--ink);cursor:pointer;padding:0}
+.sw.sel{outline:6px solid #fff;outline-offset:2px;transform:scale(1.12)}
+.tb{font:inherit;font-size:30px;height:64px;padding:0 18px;border:5px solid var(--ink);border-radius:18px;background:var(--paper);cursor:pointer}
+.tb.sel{background:var(--sun)}
+.dot{display:inline-block;background:var(--ink);border-radius:50%;vertical-align:middle}
+.write{flex:1;display:flex;flex-direction:column;gap:24px;padding:28px;align-items:center;text-align:center}
+.frame{font-family:"Baloo 2";font-size:58px;line-height:1.2}
+.frame input{font:inherit;font-size:56px;width:360px;border:none;border-bottom:7px solid var(--blue);background:#eef5ff;border-radius:12px 12px 0 0;padding:0 10px;text-align:center;color:var(--blue);outline:none}
+.frame input.good{border-color:var(--ok);color:var(--ok);background:#e3f8ea}
+.frame input.bad{border-color:var(--red);color:var(--red);background:#ffeaea}
+/* done */
+#done{flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.poster{display:flex;gap:40px;align-items:center;padding:30px 40px}
+.poster img{width:600px;height:420px;object-fit:contain;border:6px solid var(--ink);border-radius:20px;background:#fff}
+.stamp{display:inline-block;border:12px solid var(--red);color:var(--red);border-radius:24px;padding:4px 34px;font-family:"Baloo 2";font-weight:800;font-size:110px;transform:rotate(-5deg);background:#fff;line-height:1.05}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:9}
+.confetti i{position:absolute;top:-40px;width:22px;height:34px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1100px) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d0da"/><stop offset=".65" stop-color="#a3acb8"/><stop offset="1" stop-color="#7f8896"/></linearGradient>
+<symbol id="cloud" viewBox="0 0 200 150"><path d="M38 132c-26 0-34-32-14-46-6-30 24-48 46-32 10-30 56-34 70-6 26-8 50 12 42 36 24 8 20 48-6 48z" fill="url(#gCloud)" stroke="#1d1b2f" stroke-width="7"/><path d="M62 62c16-12 40-14 58-6" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/><ellipse cx="58" cy="112" rx="11" ry="6" fill="#ff8fa8" opacity=".55"/><ellipse cx="146" cy="110" rx="11" ry="6" fill="#ff8fa8" opacity=".55"/></symbol>
+<symbol id="eyesSneak" viewBox="0 0 200 150"><path d="M58 78l28 8M142 74l-28 10" stroke="#1d1b2f" stroke-width="7" stroke-linecap="round"/><ellipse cx="74" cy="96" rx="11" ry="12" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><ellipse cx="124" cy="94" rx="11" ry="12" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><circle cx="78" cy="98" r="5" fill="#1d1b2f"/><circle cx="128" cy="96" r="5" fill="#1d1b2f"/><path d="M80 116c14 12 36 10 46-6" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="eyesDizzy" viewBox="0 0 200 150"><path d="M64 88l20 18M84 88l-20 18M114 86l20 18M134 86l-20 18" stroke="#1d1b2f" stroke-width="7" stroke-linecap="round"/><path d="M82 126c8-8 26-10 38 2" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="nosign" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#ef4b4b" stroke-width="10"/><rect x="20" y="45" width="50" height="11" fill="#fff" stroke="#1d1b2f" stroke-width="3.5"/><rect x="64" y="45" width="8" height="11" fill="#ef4b4b"/><path d="M76 40c-3-4 3-6 0-10" stroke="#888" stroke-width="3" fill="none"/><line x1="19" y1="19" x2="81" y2="81" stroke="#ef4b4b" stroke-width="10"/></symbol>
+</defs></svg>
+
+<div id="stage">
+<div class="smoke" id="smoke"></div>
+
+<!-- START -->
+<section id="start" class="scr on">
+<h1 class="light" style="font-size:130px">No-Smoke Map</h1>
+<div class="zh light" style="font-size:52px;margin-top:-12px">禁菸地圖遊戲</div>
+<div class="light" style="font-size:48px" id="hello">Hi, detective! 👋</div>
+<div class="levels">
+<div class="panel"><b>⭐ Level 1 · Lock the town</b><div>🚫 Put the sign on each place.<br>🎤 Say the sentence.<br>🔴 Record it.</div><div class="zh" style="font-size:28px;color:#555">放標誌、說句子、錄音</div></div>
+<div class="panel"><b>🎨 Level 2 · Draw &amp; say</b><div>🏠 Choose one place.<br>✏️ Draw it. Write the word.<br>🔴 Say it and record it.</div><div class="zh" style="font-size:28px;color:#555">畫一個禁菸場所、寫字、錄音</div></div>
+</div>
+<button class="btn y" id="go" style="font-size:60px;padding:18px 70px">▶ Start</button>
+</section>
+
+<!-- LEVEL 1 -->
+<section id="l1" class="scr">
+<div class="map" id="map">
+<div class="road" style="left:0;right:0;top:432px;height:68px"></div>
+<div class="road v" style="top:0;bottom:0;left:300px;width:36px"></div><div class="road v" style="top:0;bottom:0;left:625px;width:36px"></div>
+<span class="tree" style="left:10px;top:362px">🌳</span><span class="tree" style="left:890px;top:510px">🌳</span><span class="tree" style="left:560px;top:860px">🌷</span>
+</div>
+<div class="side">
+<div class="panel me"><span id="who">Detective</span> · Level 1<div class="stars" id="stars"></div></div>
+<div class="panel turn">
+<div class="do">Drag the sign to a<br>no-smoking place! 🚫</div>
+<svg class="sign" id="sign" viewBox="0 0 100 100"><use href="#nosign"/></svg>
+<div class="zh" style="font-size:30px;color:#555">把標誌拖到禁菸場所<br>（或點一下那個地方）</div>
+</div>
+<div class="light" style="font-size:34px;line-height:1.2" id="left"></div>
+</div>
+</section>
+
+<!-- LEVEL 2: PICK -->
+<section id="pick" class="scr">
+<span class="btn y" style="font-size:36px;pointer-events:none">🎨 Level 2 · Draw &amp; say</span>
+<h1 class="light" style="font-size:90px">Choose one no-smoking place</h1>
+<div class="zh light" style="font-size:44px;margin-top:-16px">選一個禁菸場所</div>
+<div class="picks" id="picks"></div>
+</section>
+
+<!-- LEVEL 2: DRAW -->
+<section id="draw" class="scr">
+<div class="board">
+<canvas id="cv" width="1000" height="700"></canvas>
+<div class="tools" id="tools"></div>
+</div>
+<div class="panel write">
+<div style="font-size:120px;line-height:1" id="pickEm"></div>
+<div style="font-size:36px">✏️ Draw the place.<br>Put a 🚫 sign in your picture!</div>
+<div class="frame">No smoking <span id="prep">at</span> the<br><input id="word" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Write the place">.</div>
+<div class="msg" id="wmsg">Write the place. ✍️ <span class="zh" style="font-size:30px">寫出地方</span></div>
+<button class="btn b" id="check" style="font-size:40px">✔ Check my word</button>
+<button class="btn y hidden" id="toSay" style="font-size:40px">🎤 Say it ➜</button>
+</div>
+</section>
+
+<!-- DONE -->
+<section id="done" class="scr">
+<div class="confetti" id="conf"></div>
+<span class="stamp">CASE CLOSED!</span>
+<div class="panel poster"><img id="art" alt="My drawing"><div style="display:flex;flex-direction:column;gap:20px;align-items:center;max-width:520px">
+<div class="big" style="font-size:60px" id="posterLine"></div>
+<button class="btn b" id="playMine">▶ My voice</button>
+<div style="font-size:40px" id="score"></div></div></div>
+<div class="light" style="font-size:40px">Great job, detective! Show your teacher. 🎉 <span class="zh">給老師看！</span></div>
+</section>
+
+<!-- SAY + RECORD CARD -->
+<section id="say">
+<div class="panel">
+<div class="steps"><span id="st1">1 · Say it 🎤</span><span id="st2">2 · Record it 🔴</span></div>
+<div class="target" id="target"></div>
+<div class="heard" id="heard"></div>
+<div class="msg" id="smsg"></div>
+<div class="row" id="sbtns"></div>
+</div>
+</section>
+</div>
+<svg id="drag" viewBox="0 0 100 100"><use href="#nosign"/></svg>
+
+<script>
+// Testing on your own computer (outside Scan2Play): a small stand-in for the Scan2Play SDK
+if (!window.Scan2Play) (function () {
+  var rec = null, chunks = [], stream = null;
+  window.Scan2Play = {
+    answer: function (a) { console.log('[test] answer', a.question, String(a.answer).slice(0, 60)); },
+    finish: function (f) { console.log('[test] finish', f); },
+    getStudent: function () { return Promise.resolve({ name: 'Test Student' }); },
+    speak: function (o) { try { var u = new SpeechSynthesisUtterance(typeof o === 'string' ? o : o.text); u.lang = 'en-US'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} },
+    listen: function (o) { return new Promise(function (res, rej) {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return rej({ name: 'NotSupportedError' });
+      var r = new SR(), done = false; r.lang = 'en-US'; r.maxAlternatives = 5;
+      var end = function (ok, v) { if (done) return; done = true; try { r.stop(); } catch (e) {} ok ? res(v) : rej(v); };
+      r.onresult = function (e) { var R = e.results[0], t = []; for (var i = 0; i < R.length; i++) t.push(R[i].transcript); end(true, { text: t[0], transcripts: t }); };
+      r.onerror = function (e) { end(false, { name: e.error === 'no-speech' ? 'NoSpeechError' : e.error === 'not-allowed' ? 'NotAllowedError' : 'Error' }); };
+      r.onend = function () { end(false, { name: 'NoSpeechError' }); }; r.start();
+      setTimeout(function () { end(false, { name: 'NoSpeechError' }); }, (o.maxSeconds || 8) * 1000); }); },
+    startRecording: function () { return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { stream = s; chunks = []; rec = new MediaRecorder(s); rec.ondataavailable = function (e) { chunks.push(e.data); }; rec.start(); }); },
+    stopRecording: function () { return new Promise(function (res) { rec.onstop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); var f = new FileReader(); f.onload = function () { res({ dataUrl: f.result }); }; f.readAsDataURL(new Blob(chunks, { type: rec.mimeType })); }; rec.stop(); }); }
+  };
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id), stage=$('stage'), S=window.Scan2Play;
+const fit=()=>stage.style.setProperty('--k',Math.min(innerWidth/1600,innerHeight/1000));addEventListener('resize',fit);fit();
+const kScale=()=>+getComputedStyle(stage).getPropertyValue('--k')||.5;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('smoke').innerHTML=Array.from({length:16},(_,i)=>{const d=12+Math.random()*12;return `<i class="puff" style="--c:${i%3?'255,255,255':'150,158,172'};--x:${Math.random()*100-10}%;--w:${280+Math.random()*420}px;--d:${d}s;--dl:${-Math.random()*d}s;--sx:${(Math.random()*2-1)*260}px"></i>`}).join('');
+
+// places: emoji, word, Chinese, preposition, x, y, other ways speech-to-text may write the word
+const places=[['🏫','school','學校','at',18,20,[]],['🚌','bus','公車','on',343,20,['buss','bass']],['🚇','MRT','捷運','on',668,20,['m r t','m.r.t.','mrt','empty']],
+  ['🏥','hospital','醫院','at',18,580,['hospitals']],['📚','library','圖書館','at',343,580,['libraries']],['⛽','gas station','加油站','at',668,580,['gas stations','gasstation']]];
+const sentence=i=>`No smoking ${places[i][3]} the ${places[i][1]}.`;
+let beepCtx;const beep=(f=880,d=.2,n=1,type='sine')=>{try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=beepCtx.createOscillator(),g=beepCtx.createGain(),t=beepCtx.currentTime+k*(d+.05);o.type=type;o.frequency.value=f*(1+k*.25);o.connect(g);g.connect(beepCtx.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}}catch(e){}};
+const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+let score=0;const MAX=6+3;
+
+// ---------- compare what was heard with the sentence ----------
+const norm=t=>String(t).toLowerCase().replace(/m\.?\s*r\.?\s*t\.?/g,'mrt').replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean);
+const same=(a,b)=>a===b||((a==='at'||a==='on')&&(b==='at'||b==='on'));   // "at" and "on" both count
+function align(T,H){ // longest common subsequence: which target words were said, which heard words were different
+  const n=T.length,m=H.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=same(T[i],H[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const tHit=Array(n).fill(false),hHit=Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(same(T[i],H[j])){tHit[i]=hHit[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return {tHit,hHit,n:L[0][0]};
+}
+function check(p,heard){
+  const pl=places[p],T=norm(`no smoking ${pl[3]} the ${pl[1]}`);
+  let best=null;
+  for(const raw of heard.transcripts&&heard.transcripts.length?heard.transcripts:[heard.text||'']){
+    let txt=' '+String(raw).toLowerCase()+' ';
+    for(const alt of pl[6])txt=txt.split(' '+alt+' ').join(' '+pl[1].toLowerCase()+' ');
+    const H=norm(txt),a=align(T,H);
+    if(!best||a.n>best.a.n)best={a,H,raw};
+  }
+  return {T,...best,ok:best.a.n===T.length};
+}
+
+// ---------- the Say it + Record it card ----------
+let mine=null;   // last recording, for the final poster
+function sayCard(p,label,onDone){
+  const words=sentence(p).replace('.','').split(' '),card=$('say');
+  let tries=0,heardText='',correct=false,rec=null,timer=null,canCheck=true;
+  const audio=new Audio();
+  const st=(a,b)=>{$('st1').className=a;$('st2').className=b};
+  const btns=h=>{$('sbtns').innerHTML=h};
+  const target=(hit)=>{$('target').innerHTML=words.map((w,i)=>`<span class="w ${hit?hit[i]?'hit':'miss':''}">${esc(w)}</span>`).join('')+'.'};
+  const idle=(msg)=>{st('now','');target();$('heard').innerHTML='';$('smsg').innerHTML=msg||'Press 🎤 and say the sentence. <span class="zh" style="font-size:32px">按 🎤 說出句子</span>';
+    btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y mic" id="talk">🎤 Say it</button>${canCheck?'':'<button class="btn r" id="skipChk">🔴 Record it ➜</button>'}`);
+    $('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('talk').onclick=listen;if($('skipChk'))$('skipChk').onclick=recordStep};
+  const listen=()=>{$('smsg').innerHTML='👂 Listening… speak now! <span class="zh" style="font-size:32px">請說！</span>';btns('<button class="btn" disabled>👂 …</button>');$('heard').innerHTML='';
+    S.listen({lang:'en-US',maxAlternatives:5,maxSeconds:8}).then(h=>{tries++;const r=check(p,h);heardText=h.text||'';correct=r.ok;
+      target(r.a.tHit);
+      $('heard').innerHTML='You said: '+(r.H.length?r.H.map((w,i)=>`<span class="${r.a.hHit[i]?'n':'x'}">${esc(w)}</span>`).join(' '):'…');
+      if(r.ok){beep(660,.12,3,'triangle');st('ok','now');$('smsg').innerHTML='⭐ Great! You said it right! <span class="zh" style="font-size:32px">說對了！</span>';
+        btns('<button class="btn r" id="recGo">🔴 Record it</button>');$('recGo').onclick=recordStep}
+      else{beep(260,.2);const miss=r.T.filter((w,i)=>!r.a.tHit[i]);
+        $('smsg').innerHTML=`Check the <span style="color:var(--red)">red</span> word${miss.length>1?'s':''}: <b>${esc(miss.join(', '))}</b>. Try again! <span class="zh" style="font-size:32px">再試一次</span>`;
+        btns(`<button class="btn" id="hear">🔊 Listen</button><button class="btn y" id="talk">🎤 Try again</button>${tries>=3?'<button class="btn r" id="recGo">🔴 Record it ➜</button>':''}`);
+        $('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('talk').onclick=listen;if($('recGo'))$('recGo').onclick=recordStep}
+    }).catch(e=>{const n=e&&e.name;
+      if(n==='NoSpeechError'){idle('🤔 I didn’t hear you. Speak loud and clear! <span class="zh" style="font-size:32px">大聲一點！</span>');return}
+      canCheck=false;idle(n==='NotAllowedError'?'🎤 Please allow the microphone, then try again. Or record it now.':'This iPad can’t check speech right now. Just record it! <span class="zh" style="font-size:32px">直接錄音</span>')})};
+  const recordStep=()=>{st(correct?'ok':'', 'now');$('smsg').innerHTML='Press 🔴 and say the sentence. <span class="zh" style="font-size:32px">按 🔴 錄音</span>';
+    btns('<button class="btn" id="hear">🔊 Listen</button><button class="btn r mic" id="recStart">🔴 Record</button>');$('hear').onclick=()=>S.speak({text:sentence(p),rate:.8});$('recStart').onclick=startRec};
+  const startRec=()=>{$('recStart').disabled=true;S.startRecording({maxSeconds:15}).then(()=>{const t0=Date.now();
+      $('smsg').innerHTML='<span class="recdot"></span>Recording… say it now! <span id="sec">0s</span>';btns('<button class="btn r" id="recStop">■ Stop</button>');$('recStop').onclick=stopRec;
+      timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);if($('sec'))$('sec').textContent=s+'s';if(s>=12)stopRec()},250)})
+    .catch(e=>{$('smsg').innerHTML=(e&&e.name==='NotAllowedError'?'🎤 Please allow the microphone.':'This iPad can’t record right now.')+' <button class="btn" id="skipRec" style="font-size:30px">Skip ➜</button>';btns('');$('skipRec').onclick=()=>finish(null)})};
+  const stopRec=()=>{clearInterval(timer);btns('<button class="btn" disabled>…</button>');S.stopRecording().then(r=>{rec=r.dataUrl;audio.src=rec;
+      $('smsg').innerHTML='🎧 Listen to your voice. <span class="zh" style="font-size:32px">聽聽看</span>';
+      btns('<button class="btn b" id="play">▶ Play</button><button class="btn" id="again">🔴 Again</button><button class="btn g" id="save">✔ Save ➜</button>');
+      $('play').onclick=()=>{audio.currentTime=0;audio.play().catch(()=>{})};$('again').onclick=recordStep;$('save').onclick=()=>finish(rec)})
+    .catch(()=>{$('smsg').textContent='Something went wrong. Try again.';recordStep()})};
+  const finish=dataUrl=>{audio.pause();card.classList.remove('on');
+    S.answer({question:`${label} · Say: ${sentence(p)}`,answer:heardText||'(no speech check)',correct:canCheck?correct:null,points:correct?1:0});
+    if(dataUrl){S.answer({question:`${label} · ${sentence(p)} (recording)`,answer:dataUrl,correct:null,points:0});mine=dataUrl}
+    if(correct)score++;onDone(correct)};
+  card.classList.add('on');idle();
+}
+
+// ---------- LEVEL 1: map ----------
+$('map').insertAdjacentHTML('beforeend',places.map((p,i)=>`<button class="bld" data-p="${i}" style="left:${p[4]}px;top:${p[5]+36}px"><svg class="peek" viewBox="0 0 200 150"><use href="#cloud"/><use href="#eyesSneak"/></svg><span class="em">${p[0]}</span>${p[1]}<br><span class="zh">${p[2]}</span><svg class="no" viewBox="0 0 100 100"><use href="#nosign"/></svg><span class="star">⭐</span></button>`).join(''));
+const blds=[...document.querySelectorAll('.bld')],locked=new Set();let stars=0;
+const paint=()=>{$('stars').textContent='⭐'.repeat(stars)||' ';const n=6-locked.size;$('left').innerHTML=`Smoke is in ${n} place${n===1?'':'s'}<br><span class="zh">還有 ${n} 個地方</span>`;$('map').classList.add('pickable')};
+const lock=i=>{if(locked.has(i)||$('say').classList.contains('on'))return;locked.add(i);const b=blds[i];b.classList.add('on');beep(500,.1,2,'square');S.speak({text:places[i][1],rate:.8});
+  $('map').classList.remove('pickable');
+  setTimeout(()=>sayCard(i,'Level 1',ok=>{if(ok){stars++;b.classList.add('done')}paint();if(locked.size===6)setTimeout(toLevel2,700)}),700)};
+blds.forEach((b,i)=>b.onclick=()=>lock(i));
+const drag=$('drag');
+$('sign').onpointerdown=e=>{e.preventDefault();const k=kScale(),s=$('sign');
+  drag.style.width=drag.style.height=(220*k)+'px';drag.style.margin=`${-110*k}px 0 0 ${-110*k}px`;drag.style.display='block';s.style.visibility='hidden';
+  const hitAt=ev=>document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.classList&&x.classList.contains('bld'));
+  const move=ev=>{drag.style.left=ev.clientX+'px';drag.style.top=ev.clientY+'px';const h=hitAt(ev);blds.forEach(b=>b.classList.toggle('hot',b===h&&!b.classList.contains('on')))};
+  const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);drag.style.display='none';s.style.visibility='';
+    blds.forEach(b=>b.classList.remove('hot'));const h=hitAt(ev);if(h&&!h.classList.contains('on'))lock(+h.dataset.p);else beep(220,.15)};
+  move(e);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
+
+// ---------- LEVEL 2: choose, draw, write, say ----------
+let chosen=-1,wordOk=false,wordTries=0;
+const toLevel2=()=>{show('pick');beep(523,.15,4,'triangle');S.speak('Level 2. Choose one no-smoking place.')};
+$('picks').innerHTML=places.map((p,i)=>`<button data-c="${i}"><span>${p[0]}</span>${p[1]}<br><span class="zh" style="font-size:32px;display:inline">${p[2]}</span></button>`).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{chosen=+b.dataset.c;S.speak(places[chosen][1]);$('pickEm').textContent=places[chosen][0];$('prep').textContent=places[chosen][3];
+  $('word').value='';$('word').className='';wordOk=false;wordTries=0;$('toSay').classList.add('hidden');$('check').classList.remove('hidden');
+  $('wmsg').innerHTML='Write the place. ✍️ <span class="zh" style="font-size:30px">寫出地方</span>';clearCv();show('draw')});
+
+// drawing board
+const cv=$('cv'),cx=cv.getContext('2d'),COLORS=['#1d1b2f','#ef4b4b','#ff8a3d','#ffd23f','#3fb565','#2f7de1','#7b4bd6','#8a5a30'];
+let color=COLORS[0],size=10,erase=false,hist=[],drawn=false;
+$('tools').innerHTML=COLORS.map((c,i)=>`<button class="sw${i?'':' sel'}" data-col="${c}" style="background:${c}" aria-label="colour"></button>`).join('')+
+  [6,14,28].map(s=>`<button class="tb${s===14?' sel':''}" data-size="${s}" aria-label="brush size"><span class="dot" style="width:${s}px;height:${s}px"></span></button>`).join('')+
+  '<button class="tb" id="eraser">🧽 Eraser</button><button class="tb" id="undo">↩ Undo</button><button class="tb" id="clear">🗑 Clear</button>';
+size=14;
+const pick=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.classList.toggle('sel',x===el))};
+document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{color=b.dataset.col;erase=false;$('eraser').classList.remove('sel');pick('[data-col]',b)});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=+b.dataset.size;pick('[data-size]',b)});
+$('eraser').onclick=()=>{erase=!erase;$('eraser').classList.toggle('sel',erase)};
+function clearCv(){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);hist=[];drawn=false}
+$('clear').onclick=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)};
+$('undo').onclick=()=>{if(hist.length)cx.putImageData(hist.pop(),0,0)};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>25)hist.shift();
+  let [x,y]=pt(e);cx.lineCap=cx.lineJoin='round';cx.strokeStyle=erase?'#fff':color;cx.lineWidth=erase?size*2.5:size;
+  cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();drawn=true;
+  cv.onpointermove=ev=>{const [a,b]=pt(ev);cx.beginPath();cx.moveTo(x,y);cx.lineTo(a,b);cx.stroke();x=a;y=b};
+  cv.onpointerup=cv.onpointercancel=()=>{cv.onpointermove=null}};
+
+// writing the word
+const wnorm=t=>String(t).toLowerCase().replace(/[^a-z]/g,'');
+$('check').onclick=()=>{const v=$('word').value.trim(),want=places[chosen][1];
+  if(!v){$('wmsg').innerHTML='✍️ Write the word first! <span class="zh" style="font-size:30px">先寫字</span>';return}
+  wordTries++;wordOk=wnorm(v)===wnorm(want);$('word').className=wordOk?'good':'bad';
+  if(wordOk){beep(660,.12,3,'triangle');$('wmsg').innerHTML='⭐ Correct! <span class="zh" style="font-size:30px">寫對了！</span>'}
+  else{beep(260,.2);$('wmsg').innerHTML=wordTries>=2?`It is spelled <b style="color:var(--ok)">${esc(want)}</b>. Copy it! <span class="zh" style="font-size:30px">照著寫</span>`:`Almost! It starts with <b>${esc(want[0])}</b> and has ${want.replace(/ /g,'').length} letters.`}
+  if(wordOk||wordTries>=3){$('check').classList.add('hidden');$('toSay').classList.remove('hidden')}};
+$('word').oninput=()=>{$('word').className='';if(!$('toSay').classList.contains('hidden')&&!wordOk){$('toSay').classList.add('hidden');$('check').classList.remove('hidden')}};
+$('word').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('check').click()}};
+$('toSay').onclick=()=>{if(!drawn){$('wmsg').innerHTML='🎨 Draw your picture first! <span class="zh" style="font-size:30px">先畫圖</span>';return}
+  const pic=cv.toDataURL('image/jpeg',.85);$('art').src=pic;
+  S.answer({question:`Level 2 · My drawing: ${places[chosen][1]}`,answer:pic,correct:null,points:0});
+  S.answer({question:`Level 2 · Write: No smoking ${places[chosen][3]} the ____.`,answer:$('word').value.trim(),correct:wordOk,points:wordOk?1:0});
+  score+=1+(wordOk?1:0);
+  sayCard(chosen,'Level 2',()=>{finishGame()})};
+
+// ---------- finish ----------
+function finishGame(){
+  $('posterLine').textContent=sentence(chosen);$('score').textContent=`⭐ ${score} / ${MAX}`;
+  $('playMine').classList.toggle('hidden',!mine);$('playMine').onclick=()=>{const a=new Audio(mine);a.play().catch(()=>{})};
+  show('done');S.finish({score,maxScore:MAX});
+  $('conf').innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffd23f','#ef4b4b','#3fb565','#fff','#2f7de1'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`).join('');
+  beep(523,.15,4,'triangle');
+}
+
+S.getStudent().then(s=>{if(s&&s.name){$('hello').textContent=`Hi, ${s.name}! 👋`;$('who').textContent=s.name}}).catch(()=>{});
+$('go').onclick=()=>{show('l1');paint();beep(600,.1);S.speak('Drag the sign to a no-smoking place.')};
+}
+</script>
+</body></html>
