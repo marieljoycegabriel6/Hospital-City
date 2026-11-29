@@ -516,7 +516,7 @@ let ac;const beep=(f=880,d=.25,n=1,type='sine')=>{try{ac=ac||new (window.AudioCo
 const party=()=>{const c=$('conf');c.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffd23f','#ef4b4b','#3fb565','#fff','#7b4bd6'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`).join('');beep(523,.15,4,'triangle')};
 $('party').onclick=party;
 // read place words aloud
-const speak=el=>{try{const u=new SpeechSynthesisUtterance(el.dataset.say);u.lang='en-US';u.rate=.8;
+const speak=el=>{if(window.Scan2Play&&window.parent!==window){Scan2Play.speak({text:el.dataset.say,rate:.8});el.classList.add('talking');setTimeout(()=>el.classList.remove('talking'),1500);return}try{const u=new SpeechSynthesisUtterance(el.dataset.say);u.lang='en-US';u.rate=.8;
   const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang));if(v)u.voice=v;
   document.querySelectorAll('.say.talking').forEach(x=>x.classList.remove('talking'));el.classList.add('talking');
   u.onend=u.onerror=()=>el.classList.remove('talking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
