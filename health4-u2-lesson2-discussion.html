@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vape Detective Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;900&family=Noto+Sans+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loud, friendly comic-book detective case for 9-year-olds, read from the back of the room
+   IDEA: a comic detective case file; each part of the lesson is its own coloured comic scene
+   PICTURE: Smoke the cloud monster in poses (sneaky, disguised, angry, running, dizzy), a corkboard, a courtroom, a town map
+   COLOUR and TYPE: scene colours teal / sunny yellow / orange / purple / green / red / blue, ink #1d1b2f, paper #fffaf0; Baloo 2 + Nunito + Noto Sans TC
+   LAYOUT: fixed 1920x1080 stage scaled to the screen; words 44px and up; case trail along the bottom */
+:root{--ink:#1d1b2f;--paper:#fffaf0;--teal:#14a3a0;--sun:#ffd23f;--orange:#ff8a3d;--purple:#7b4bd6;--green:#3fb565;--red:#ef4b4b;--blue:#2f7de1;--cork:#c98f55}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0f0e1a;overflow:hidden}
+body{font-family:Nunito,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,.5));transform-origin:center;overflow:hidden;border-radius:6px}
+.s{position:absolute;inset:0;padding:70px 96px 150px;display:none;flex-direction:column;gap:34px;justify-content:center;
+  background-image:radial-gradient(rgba(0,0,0,.09) 2.5px,transparent 3px);background-size:26px 26px}
+.s.on{display:flex;animation:in .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:none}}
+.teal{background-color:var(--teal)}.sun{background-color:var(--sun)}.orange{background-color:var(--orange)}.purple{background-color:var(--purple)}.green{background-color:var(--green)}.red{background-color:var(--red)}.blue{background-color:var(--blue)}.cork{background-color:var(--cork);background-image:radial-gradient(rgba(90,50,10,.25) 2px,transparent 3px),radial-gradient(rgba(255,255,255,.12) 2px,transparent 3px);background-size:22px 22px,31px 31px;background-position:0 0,11px 13px}
+.night{background-color:#1d1b2f}
+h1,h2,.bigw{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.5px}
+h1{font-size:136px}h2{font-size:96px}
+.zh{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:700}
+.light{color:#fff;text-shadow:5px 5px 0 var(--ink)}
+.p{font-size:48px;line-height:1.25;margin:0}
+.sm{font-size:36px}
+.row{display:flex;gap:40px;align-items:center}
+.grid{display:grid;gap:34px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.panel{background:var(--paper);border:7px solid var(--ink);border-radius:34px;box-shadow:12px 12px 0 var(--ink);padding:30px 34px;position:relative}
+.panel.c{text-align:center}
+.pill{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:10px 30px;font-size:34px}
+.btn{font:inherit;font-size:40px;color:var(--ink);background:var(--paper);border:6px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);padding:14px 34px;cursor:pointer}
+.btn:active{transform:translate(5px,5px);box-shadow:3px 3px 0 var(--ink)}
+.btn:focus-visible{outline:8px solid #fff;outline-offset:4px}
+.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.y{background:var(--sun)}
+.bubble{background:#fff;border:7px solid var(--ink);border-radius:60px;padding:34px 50px;font-size:72px;line-height:1.1;position:relative;box-shadow:10px 10px 0 var(--ink)}
+.bubble:after{content:"";position:absolute;left:90px;bottom:-56px;border:28px solid transparent;border-top:36px solid var(--ink)}
+.bubble.l:after{left:-62px;bottom:40px;border:28px solid transparent;border-right:40px solid var(--ink)}
+.bubble .zh{display:block;font-size:.55em;color:#666;margin-top:10px}
+.burst{display:inline-flex;flex-direction:column;text-align:center;line-height:1.1;align-items:center;justify-content:center;font-family:"Baloo 2";font-weight:800;color:var(--ink);background:var(--sun);padding:56px 100px;
+  clip-path:polygon(50% 0,58% 10%,70% 2%,74% 14%,88% 8%,86% 24%,100% 28%,92% 42%,100% 56%,88% 64%,96% 82%,80% 82%,76% 100%,62% 90%,50% 100%,40% 90%,26% 100%,22% 84%,4% 86%,10% 68%,0 56%,8% 44%,0 28%,14% 24%,10% 8%,26% 12%,30% 0,42% 10%)}
+.stamp{display:inline-block;border:10px solid var(--red);color:var(--red);border-radius:22px;padding:4px 30px;font-family:"Baloo 2";font-weight:800;transform:rotate(-8deg);background:rgba(255,255,255,.85);line-height:1.05}
+.hide{visibility:hidden}.show{visibility:visible;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{opacity:1}}
+.wall{border:7px solid var(--ink);border-radius:30px;box-shadow:10px 10px 0 var(--ink);color:#fff;text-align:center;font-family:"Baloo 2";font-size:84px;padding:20px;line-height:1}
+.wall.t{background:#22a35a}.wall.f{background:var(--red)}
+.wall small{display:block;font-size:40px;font-family:Nunito,"Noto Sans TC";margin-top:6px}
+.word{font-family:"Baloo 2";font-size:200px;line-height:.95;color:var(--ink)}
+.flash{background:var(--paper);border:8px solid var(--ink);border-radius:46px;box-shadow:16px 16px 0 var(--ink);padding:40px 60px;display:flex;align-items:center;gap:60px;transform:rotate(-1.5deg)}
+.flash svg{width:440px;flex:none}
+.frame{background:var(--paper);border:6px solid var(--ink);border-radius:24px;padding:18px 30px;font-size:52px;box-shadow:8px 8px 0 var(--ink)}
+.frame b{color:var(--blue)}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-18px)}}
+.wig{animation:wig 1.2s ease-in-out infinite}@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.icon{font-size:110px;line-height:1.1;display:block}
+.badge{background:var(--sun);border:7px solid var(--ink);box-shadow:10px 10px 0 var(--ink);border-radius:40px 40px 90px 90px;padding:30px 14px 40px;text-align:center}
+.badge b{display:block;font-size:50px;font-family:"Baloo 2"}
+.note{background:#fff4a8;border:5px solid var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.35);padding:22px 24px 18px;font-size:38px;line-height:1.15;position:relative;cursor:pointer;font:inherit;font-size:38px;text-align:left;color:var(--ink)}
+.note:before{content:"";position:absolute;top:-16px;left:50%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--red);border:4px solid var(--ink)}
+.note.off{opacity:.35;filter:grayscale(1)}
+.note:nth-child(odd){transform:rotate(-2deg)}.note:nth-child(even){transform:rotate(2deg)}
+.note strong{color:var(--blue)}
+/* HUD trail */
+#trail{position:absolute;left:96px;right:360px;bottom:30px;height:84px;display:flex;align-items:center;gap:18px;z-index:5;pointer-events:none}
+#trail .t{flex:1;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);border:5px solid var(--ink);border-radius:99px;padding:6px 18px 6px 8px;font-size:28px;opacity:.8;white-space:nowrap}
+#trail .t i{width:56px;height:56px;border-radius:50%;border:5px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px;flex:none;background:#fff}
+#trail .t.on{opacity:1;border-color:var(--red);color:var(--red)}#trail .t.on i{border:5px solid var(--red);background:var(--red);color:#fff}
+#trail .t.on i:after{content:"✔"}
+#nav{position:absolute;right:40px;bottom:34px;display:flex;gap:14px;z-index:6;opacity:.35;transition:opacity .2s}
+#nav:hover{opacity:1}
+#nav .btn{font-size:34px;padding:8px 22px;box-shadow:5px 5px 0 var(--ink)}
+/* parts */
+.slot{background:var(--paper);border:6px solid var(--ink);box-shadow:10px 10px 0 rgba(0,0,0,.35);padding:24px;text-align:center;font-size:44px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;cursor:pointer;transform:rotate(-2deg)}
+.slot:nth-child(even){transform:rotate(2deg)}
+.slot .stamp{font-size:56px;visibility:hidden}.slot.on .stamp{visibility:visible;animation:thump .35s ease-out}
+@keyframes thump{from{transform:scale(2) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-8deg)}}
+.ring{width:520px;height:520px;position:relative;flex:none}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .tm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2";font-size:190px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:22px}.dots span{width:90px;height:90px;border-radius:50%;border:6px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:"Baloo 2";font-size:52px}
+.dots span.on{background:var(--ink);color:#fff;transform:scale(1.15)}.dots span.done{background:#22a35a;color:#fff}
+.map{position:relative;height:640px;background:#8fd9a0;border:7px solid var(--ink);border-radius:36px;box-shadow:12px 12px 0 var(--ink);overflow:hidden}
+.road{position:absolute;background:#5b5f6e;border:4px solid var(--ink)}
+.road:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 30px,#fff 30px 60px) center/100% 6px no-repeat}
+.road.v:after{background:repeating-linear-gradient(0deg,transparent 0 30px,#fff 30px 60px) center/6px 100% no-repeat}
+.bld{position:absolute;width:330px;height:236px;background:var(--paper);border:6px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);text-align:center;cursor:pointer;font:inherit;font-size:34px;padding:8px;color:var(--ink);line-height:1.1}
+.bld .em{font-size:96px;display:block;line-height:1.15}
+.bld .no{position:absolute;right:-30px;top:-30px;width:130px;display:none}
+.bld.on .no{display:block;animation:thump .35s ease-out}
+.bld .peek{position:absolute;left:-40px;top:-36px;width:120px}
+.bld.on .peek{display:none}
+.shield{display:flex;gap:14px}.shield i{width:84px;height:104px;border:6px solid var(--ink);border-radius:8px 8px 50px 50px;background:var(--paper)}
+.shield i.on{background:var(--blue)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-40px;width:22px;height:34px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1200px) rotate(720deg)}}
+input.cls{font:inherit;font-size:44px;width:140px;padding:6px 10px;border:6px solid var(--ink);border-radius:18px;text-align:center}
+.cd-freeze{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(29,27,47,.35);pointer-events:none}
+.cd-freeze.hide{display:none}
+.cd-freeze .burst{font-size:220px;padding:120px 220px;background:#ef4b4b;color:#fff;line-height:1;text-shadow:8px 8px 0 var(--ink);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.cd-freeze .zh{font-size:130px;margin-top:10px}
+.rv-pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.cd.tick{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.say{cursor:pointer;transition:transform .15s}.say:active{transform:scale(.96)}
+.say .spk{position:absolute;right:18px;top:14px;font-size:44px;opacity:.7}
+.say.talking{background:#fff4a8}.say.talking .spk{opacity:1;animation:wig .6s ease-in-out infinite}
+/* drifting smoke behind every slide */
+.smoke{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.s>*:not(.smoke):not(.confetti):not(.cd-freeze){position:relative;z-index:1}
+.puff{position:absolute;bottom:-420px;left:var(--x);width:var(--w);height:var(--w);border-radius:50%;opacity:.5;
+  background:radial-gradient(circle at 50% 50%,rgba(var(--c),.95) 0,rgba(var(--c),.55) 40%,rgba(var(--c),0) 70%);
+  filter:blur(12px);animation:drift var(--d) linear var(--dl) infinite;will-change:transform,opacity}
+.puff:before,.puff:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.puff:before{width:70%;height:70%;left:-35%;top:20%}.puff:after{width:60%;height:60%;right:-30%;top:5%}
+.night .puff{opacity:.3}
+@keyframes drift{0%{transform:translate(0,0) scale(.6) rotate(0);opacity:0}
+  15%{opacity:.75}50%{transform:translate(var(--sx),-700px) scale(1.1) rotate(40deg)}
+  85%{opacity:.6}100%{transform:translate(calc(var(--sx) * -.6),-1500px) scale(1.7) rotate(90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gVape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset=".5" stop-color="#5b46d6"/><stop offset="1" stop-color="#3a2a9e"/></linearGradient>
+<linearGradient id="gMouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a5c"/><stop offset="1" stop-color="#1f1f2b"/></linearGradient>
+<linearGradient id="gLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fc2"/><stop offset="1" stop-color="#e0407e"/></linearGradient>
+<linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d0da"/><stop offset=".65" stop-color="#a3acb8"/><stop offset="1" stop-color="#7f8896"/></linearGradient>
+<radialGradient id="gEmber" cx=".4" cy=".5" r=".6"><stop offset="0" stop-color="#fff3a0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset=".75" stop-color="#ef4b1b"/><stop offset="1" stop-color="#8a1c0c"/></radialGradient>
+<linearGradient id="gFilter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5bd7a"/><stop offset="1" stop-color="#d98a3e"/></linearGradient>
+<linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e3ea"/></linearGradient>
+<linearGradient id="gSofa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb3e8"/><stop offset="1" stop-color="#3f7fbf"/></linearGradient>
+<radialGradient id="gVapor" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7dde6"/></radialGradient><symbol id="cloud" viewBox="0 0 200 150">
+<ellipse cx="100" cy="140" rx="70" ry="8" fill="#000" opacity=".15"/>
+<path d="M38 132c-26 0-34-32-14-46-6-30 24-48 46-32 10-30 56-34 70-6 26-8 50 12 42 36 24 8 20 48-6 48z" fill="url(#gCloud)" stroke="#1d1b2f" stroke-width="7"/>
+<path d="M44 124c-12-2-16-14-10-22M168 124c10-4 12-14 6-20" stroke="#7f8896" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+<path d="M62 62c16-12 40-14 58-6M128 46c10-4 22-2 28 4" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+<ellipse cx="58" cy="112" rx="11" ry="6" fill="#ff8fa8" opacity=".55"/><ellipse cx="146" cy="110" rx="11" ry="6" fill="#ff8fa8" opacity=".55"/>
+<g fill="#7f8896" opacity=".5"><circle cx="80" cy="128" r="3"/><circle cx="120" cy="40" r="2.5"/><circle cx="160" cy="80" r="3"/></g>
+</symbol><symbol id="vape" viewBox="0 0 240 120">
+<g transform="translate(172,22) scale(1.0)" opacity="0.95"><path d="M0 20c-10 0-12-14-3-18-1-11 12-16 18-9 4-9 18-9 21 1 9-2 15 7 11 14 6 3 4 13-4 12z" fill="url(#gVapor)" stroke="#9aa3b0" stroke-width="2.5"/></g><g transform="translate(194,6) scale(0.7)" opacity="0.75"><path d="M0 20c-10 0-12-14-3-18-1-11 12-16 18-9 4-9 18-9 21 1 9-2 15 7 11 14 6 3 4 13-4 12z" fill="url(#gVapor)" stroke="#9aa3b0" stroke-width="2.5"/></g><g transform="translate(204,40) scale(0.55)" opacity="0.6"><path d="M0 20c-10 0-12-14-3-18-1-11 12-16 18-9 4-9 18-9 21 1 9-2 15 7 11 14 6 3 4 13-4 12z" fill="url(#gVapor)" stroke="#9aa3b0" stroke-width="2.5"/></g>
+<path d="M150 46 L178 52 Q184 60 178 68 L150 74 Z" fill="url(#gMouth)" stroke="#1d1b2f" stroke-width="4" stroke-linejoin="round"/>
+<path d="M172 56v8" stroke="#888" stroke-width="3" stroke-linecap="round"/>
+<rect x="10" y="34" width="146" height="52" rx="20" fill="url(#gVape)" stroke="#1d1b2f" stroke-width="4.5"/>
+<rect x="22" y="39" width="120" height="8" rx="4" fill="#fff" opacity=".45"/>
+<rect x="96" y="46" width="48" height="30" rx="9" fill="#eef8ff" stroke="#1d1b2f" stroke-width="3.5"/>
+<rect x="99" y="58" width="42" height="15" rx="6" fill="url(#gLiquid)"/>
+<path d="M99 58h42" stroke="#ffc1dc" stroke-width="2"/>
+<circle cx="110" cy="66" r="2.2" fill="#fff" opacity=".8"/><circle cx="124" cy="63" r="1.6" fill="#fff" opacity=".8"/><circle cx="132" cy="68" r="2" fill="#fff" opacity=".8"/>
+<rect x="100" y="49" width="6" height="8" rx="3" fill="#fff" opacity=".8"/>
+<circle cx="30" cy="60" r="6" fill="#7dffb4" stroke="#1d1b2f" stroke-width="2.5"/><circle cx="30" cy="60" r="11" fill="#7dffb4" opacity=".25"/>
+<g fill="#1d1b2f" opacity=".55"><circle cx="52" cy="76" r="1.8"/><circle cx="60" cy="76" r="1.8"/><circle cx="68" cy="76" r="1.8"/><circle cx="76" cy="76" r="1.8"/></g>
+<path d="M50 52h30" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<text x="50" y="66" font-family="Arial" font-weight="900" font-size="10" fill="#fff" opacity=".85">MIX</text>
+<path d="M14 80q70 10 138 0" stroke="#2a1d78" stroke-width="3" fill="none" opacity=".5"/>
+</symbol><symbol id="cig" viewBox="0 0 240 120">
+<path d="M212 50c-8-10 8-16 0-26s8-16 2-24" stroke="#9aa3b0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+<path d="M226 46c-6-8 6-12 0-20" stroke="#b9c0ca" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+<rect x="12" y="54" width="58" height="26" rx="4" fill="url(#gFilter)" stroke="#1d1b2f" stroke-width="4"/>
+<g fill="#b8692a" opacity=".7"><circle cx="22" cy="62" r="1.6"/><circle cx="32" cy="70" r="1.4"/><circle cx="44" cy="61" r="1.6"/><circle cx="52" cy="73" r="1.3"/><circle cx="60" cy="64" r="1.5"/><circle cx="26" cy="75" r="1.3"/></g>
+<rect x="66" y="54" width="5" height="26" fill="#d9b24a"/>
+<rect x="70" y="54" width="116" height="26" fill="url(#gPaper)" stroke="#1d1b2f" stroke-width="4"/>
+<path d="M84 60h90M84 74h90" stroke="#d0d0da" stroke-width="1.5"/>
+<path d="M186 54h14l3 4-2 5 3 5-2 5 2 4-4 3h-14z" fill="#8b8f98" stroke="#1d1b2f" stroke-width="3.5"/>
+<g fill="#5f636b"><circle cx="192" cy="62" r="1.5"/><circle cx="196" cy="71" r="1.5"/></g>
+<ellipse cx="206" cy="67" rx="7" ry="13" fill="url(#gEmber)" stroke="#1d1b2f" stroke-width="3"/>
+<circle cx="214" cy="60" r="1.8" fill="#ffb02e"/><circle cx="216" cy="72" r="1.4" fill="#ef4b1b"/>
+</symbol><symbol id="grandpa" viewBox="0 0 220 180">
+<path d="M40 180c0-40 22-62 60-62s60 22 60 62z" fill="#6c8fbf" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M86 120l14 18 14-18" fill="#fff" stroke="#1d1b2f" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="100" cy="76" r="40" fill="#ffd9b8" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M62 70c-6-14 0-28 8-30M138 70c6-14 0-28-8-30" stroke="#e6e6ee" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M62 70c-6-14 0-28 8-30M138 70c6-14 0-28-8-30" stroke="#1d1b2f" stroke-width="3" fill="none" opacity=".4"/>
+<path d="M76 56q10-6 18 0M106 56q10-6 18 0" stroke="#bbb" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="85" cy="72" r="11" fill="#fff" opacity=".5" stroke="#1d1b2f" stroke-width="3.5"/><circle cx="115" cy="72" r="11" fill="#fff" opacity=".5" stroke="#1d1b2f" stroke-width="3.5"/><path d="M96 72h8" stroke="#1d1b2f" stroke-width="3.5"/>
+<circle cx="85" cy="73" r="3" fill="#1d1b2f"/><circle cx="115" cy="73" r="3" fill="#1d1b2f"/>
+<path d="M84 96q16-10 32 0q-16 8-32 0z" fill="#e6e6ee" stroke="#1d1b2f" stroke-width="3"/>
+<path d="M98 84q2 6 4 0" stroke="#1d1b2f" stroke-width="3" fill="none"/>
+<ellipse cx="70" cy="88" rx="7" ry="4" fill="#ff9e9e" opacity=".5"/><ellipse cx="130" cy="88" rx="7" ry="4" fill="#ff9e9e" opacity=".5"/>
+<path d="M150 150c6-20 10-36 4-46" stroke="#6c8fbf" stroke-width="18" stroke-linecap="round"/>
+<circle cx="154" cy="100" r="11" fill="#ffd9b8" stroke="#1d1b2f" stroke-width="4"/>
+<svg x="128" y="62" width="96" height="48" viewBox="0 0 240 120"><use href="#cig"/></svg>
+</symbol><symbol id="child" viewBox="0 0 220 180">
+<svg x="0" y="62" width="86" height="43" viewBox="0 0 240 120"><use href="#vape"/></svg>
+<g transform="translate(70,40) scale(1.4)" opacity="0.9"><path d="M0 20c-10 0-12-14-3-18-1-11 12-16 18-9 4-9 18-9 21 1 9-2 15 7 11 14 6 3 4 13-4 12z" fill="url(#gVapor)" stroke="#9aa3b0" stroke-width="2.5"/></g><g transform="translate(96,70) scale(1.1)" opacity="0.75"><path d="M0 20c-10 0-12-14-3-18-1-11 12-16 18-9 4-9 18-9 21 1 9-2 15 7 11 14 6 3 4 13-4 12z" fill="url(#gVapor)" stroke="#9aa3b0" stroke-width="2.5"/></g>
+<path d="M110 180c0-34 16-54 50-54s50 20 50 54z" fill="#ffd23f" stroke="#1d1b2f" stroke-width="5"/>
+<circle cx="160" cy="88" r="36" fill="#ffe0c2" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M124 82c0-30 72-34 72 0-6-14-20-18-36-12-14-8-30-4-36 12z" fill="#3b2a20" stroke="#1d1b2f" stroke-width="4"/>
+<path d="M140 86l10 4-10 4M180 86l-10 4 10 4" stroke="#1d1b2f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="160" cy="110" rx="10" ry="8" fill="#1d1b2f"/>
+<path d="M150 124c-2-10 14-14 18-6" fill="#ffe0c2" stroke="#1d1b2f" stroke-width="4"/>
+<path d="M118 70l-10-8M114 86l-12 0M120 100l-10 6" stroke="#ef4b4b" stroke-width="5" stroke-linecap="round"/>
+<text x="132" y="36" font-family="Arial" font-weight="900" font-size="24" fill="#ef4b4b" transform="rotate(8 160 30)">cough!</text>
+<path d="M190 70c-4 8-4 14 2 16 6-2 6-8-2-16z" fill="#7fd1ff" stroke="#1d1b2f" stroke-width="2.5"/>
+</symbol><symbol id="sofa" viewBox="0 0 220 180">
+<path d="M60 40c-8-10 8-14 0-24s8-14 0-22M110 40c-8-10 8-14 0-24s8-14 0-22M160 40c-8-10 8-14 0-24s8-14 0-22" stroke="#8a9a6a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+<rect x="30" y="56" width="160" height="62" rx="18" fill="url(#gSofa)" stroke="#1d1b2f" stroke-width="5"/>
+<rect x="40" y="64" width="68" height="44" rx="12" fill="#86c2ee" stroke="#1d1b2f" stroke-width="3.5"/><rect x="112" y="64" width="68" height="44" rx="12" fill="#86c2ee" stroke="#1d1b2f" stroke-width="3.5"/>
+<rect x="14" y="88" width="34" height="62" rx="14" fill="url(#gSofa)" stroke="#1d1b2f" stroke-width="5"/><rect x="172" y="88" width="34" height="62" rx="14" fill="url(#gSofa)" stroke="#1d1b2f" stroke-width="5"/>
+<rect x="40" y="108" width="140" height="36" rx="10" fill="#5d9bd6" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M110 110v32" stroke="#1d1b2f" stroke-width="3.5"/>
+<rect x="30" y="150" width="10" height="20" rx="3" fill="#8a5a30" stroke="#1d1b2f" stroke-width="3.5"/><rect x="180" y="150" width="10" height="20" rx="3" fill="#8a5a30" stroke="#1d1b2f" stroke-width="3.5"/>
+<g fill="#6b6f5a" opacity=".55"><ellipse cx="66" cy="84" rx="10" ry="6"/><ellipse cx="150" cy="78" rx="8" ry="5"/><ellipse cx="88" cy="124" rx="12" ry="5"/><ellipse cx="152" cy="128" rx="9" ry="4"/><circle cx="130" cy="96" r="3"/><circle cx="58" cy="128" r="3"/></g>
+<path d="M120 60l20-6 14 10-6 4v26h-26v-26l-6-4z" fill="#fff" stroke="#1d1b2f" stroke-width="3.5" stroke-linejoin="round" transform="rotate(12 140 76)"/>
+<g fill="#6b6f5a" opacity=".55" transform="rotate(12 140 76)"><circle cx="132" cy="80" r="3"/><circle cx="142" cy="88" r="2.5"/></g>
+</symbol><symbol id="girl" viewBox="0 0 220 260">
+<path d="M150 24c18-10 34 4 30 22-4 14-16 20-26 18" fill="#3b2a20" stroke="#1d1b2f" stroke-width="4"/>
+<circle cx="158" cy="30" r="7" fill="#ef4b4b" stroke="#1d1b2f" stroke-width="3"/>
+<path d="M56 260c0-56 22-90 64-90s64 34 64 90z" fill="#f28fb1" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M98 172l22 22 22-22" fill="#fff" stroke="#1d1b2f" stroke-width="4" stroke-linejoin="round"/>
+<rect x="108" y="146" width="24" height="28" fill="#ffd9b8" stroke="#1d1b2f" stroke-width="4"/>
+<circle cx="120" cy="100" r="54" fill="#ffd9b8" stroke="#1d1b2f" stroke-width="5"/>
+<path d="M66 104c-6-58 104-68 108-4-14-20-36-30-58-20-20-10-40 0-50 24z" fill="#3b2a20" stroke="#1d1b2f" stroke-width="4"/>
+<path d="M66 104c-8 26-2 50 8 60M174 100c6 24 2 46-6 58" stroke="#3b2a20" stroke-width="12" fill="none" stroke-linecap="round"/>
+<ellipse cx="100" cy="108" rx="6" ry="8" fill="#1d1b2f"/><ellipse cx="140" cy="108" rx="6" ry="8" fill="#1d1b2f"/>
+<circle cx="102" cy="105" r="2" fill="#fff"/><circle cx="142" cy="105" r="2" fill="#fff"/>
+<path d="M92 94q8-5 16 0M132 94q8-5 16 0" stroke="#1d1b2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="90" cy="126" rx="9" ry="5" fill="#ff8fa8" opacity=".6"/><ellipse cx="150" cy="126" rx="9" ry="5" fill="#ff8fa8" opacity=".6"/>
+<path d="M110 132q10 10 20 0q-10 4-20 0z" fill="#c0392b" stroke="#1d1b2f" stroke-width="3"/>
+<path d="M176 230c18-20 26-46 18-70" stroke="#f28fb1" stroke-width="24" stroke-linecap="round"/>
+<path d="M176 230c18-20 26-46 18-70" stroke="#1d1b2f" stroke-width="3" fill="none" opacity=".3"/>
+<svg x="140" y="104" width="110" height="55" viewBox="0 0 240 120" transform="rotate(-20 190 138)"><use href="#vape"/></svg>
+<circle cx="194" cy="158" r="13" fill="#ffd9b8" stroke="#1d1b2f" stroke-width="4"/>
+</symbol>
+
+<symbol id="eyesSneak" viewBox="0 0 200 150"><path d="M58 78l28 8M142 74l-28 10" stroke="#1d1b2f" stroke-width="7" stroke-linecap="round"/><ellipse cx="74" cy="96" rx="11" ry="12" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><ellipse cx="124" cy="94" rx="11" ry="12" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><circle cx="78" cy="98" r="5" fill="#1d1b2f"/><circle cx="128" cy="96" r="5" fill="#1d1b2f"/><path d="M80 116c14 12 36 10 46-6" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M94 121l4 9 5-8" fill="#fff" stroke="#1d1b2f" stroke-width="4"/></symbol>
+<symbol id="glasses" viewBox="0 0 200 150"><path d="M50 84h100" stroke="#1d1b2f" stroke-width="7"/><rect x="56" y="80" width="40" height="26" rx="10" fill="#1d1b2f"/><rect x="106" y="80" width="40" height="26" rx="10" fill="#1d1b2f"/><path d="M64 86l12 0" stroke="#fff" stroke-width="4"/><path d="M80 120c12 8 30 8 42-4" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 40l120 0 -14-30h-90z" fill="#7b4bd6" stroke="#1d1b2f" stroke-width="6"/><rect x="30" y="38" width="140" height="12" rx="6" fill="#7b4bd6" stroke="#1d1b2f" stroke-width="6"/></symbol>
+<symbol id="eyesAngry" viewBox="0 0 200 150"><path d="M56 74l32 14M144 72l-32 14" stroke="#1d1b2f" stroke-width="8" stroke-linecap="round"/><circle cx="76" cy="98" r="9" fill="#1d1b2f"/><circle cx="124" cy="96" r="9" fill="#1d1b2f"/><path d="M80 124c12-10 30-10 42 0" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M150 50c6 6 12 4 14-2M160 70c8 0 10-6 8-10" stroke="#ef4b4b" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="eyesDizzy" viewBox="0 0 200 150"><path d="M64 88l20 18M84 88l-20 18M114 86l20 18M134 86l-20 18" stroke="#1d1b2f" stroke-width="7" stroke-linecap="round"/><path d="M82 126c8-8 26-10 38 2" stroke="#1d1b2f" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#ffd23f" stroke="#1d1b2f" stroke-width="3"><path d="M60 34l6 10 11 1-8 8 2 11-11-5-10 6 2-12-8-8 11-1z"/><path d="M140 26l5 8 9 1-6 6 1 9-9-4-8 4 1-9-6-6 9-1z"/></g></symbol>
+<symbol id="eyesWorry" viewBox="0 0 200 150"><path d="M60 82l26-8M140 80l-26-8" stroke="#1d1b2f" stroke-width="7" stroke-linecap="round"/><ellipse cx="76" cy="98" rx="11" ry="13" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><ellipse cx="124" cy="96" rx="11" ry="13" fill="#fff" stroke="#1d1b2f" stroke-width="5"/><circle cx="76" cy="100" r="5" fill="#1d1b2f"/><circle cx="124" cy="98" r="5" fill="#1d1b2f"/><ellipse cx="100" cy="124" rx="10" ry="8" fill="#1d1b2f"/><path d="M160 60c-4 8-4 14 2 16 6-2 6-8-2-16z" fill="#7fd1ff" stroke="#1d1b2f" stroke-width="3"/></symbol>
+
+<symbol id="nosign" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#ef4b4b" stroke-width="10"/><rect x="20" y="45" width="50" height="11" fill="#fff" stroke="#1d1b2f" stroke-width="3.5"/><rect x="64" y="45" width="8" height="11" fill="#ef4b4b"/><path d="M76 40c-3-4 3-6 0-10" stroke="#888" stroke-width="3" fill="none"/><line x1="19" y1="19" x2="81" y2="81" stroke="#ef4b4b" stroke-width="10"/></symbol>
+</defs></svg>
+<div id="stage">
+
+<!-- 1 TITLE -->
+<section class="s teal" data-part="-1">
+<div class="row" style="justify-content:space-between;align-items:center">
+<div style="flex:1.25">
+<h1 class="light" style="font-size:176px;margin-top:30px">Vape<br>Detective</h1>
+<div class="panel" style="display:inline-block;margin-top:34px;transform:rotate(-2deg)"><div style="font-family:'Baloo 2';font-size:70px;line-height:1">Case 2: Smoke’s New Trick</div><div class="zh" style="font-size:46px;margin-top:6px">電子煙偵探：煙怪的新把戲</div></div>
+</div>
+<div style="flex:1;position:relative;height:720px">
+<div class="panel" style="position:absolute;inset:60px 30px 80px 30px;background:#f2c66d;transform:rotate(5deg);border-radius:20px 20px 30px 30px"><div style="position:absolute;top:-62px;left:-7px;width:260px;height:66px;background:#f2c66d;border:7px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0"></div><span class="stamp" style="font-size:86px;position:absolute;left:60px;top:60px">TOP<br>SECRET</span></div>
+<svg class="bob" viewBox="0 0 200 150" style="position:absolute;width:520px;right:-20px;bottom:20px"><use href="#cloud"/><use href="#glasses"/></svg>
+<svg viewBox="0 0 120 60" style="position:absolute;width:260px;right:330px;bottom:40px;transform:rotate(-12deg)"><use href="#vape"/></svg>
+</div></div></section>
+
+<!-- 2 CASE BOARD -->
+<section class="s cork" data-part="-1">
+<div class="row" style="justify-content:space-between"><h2 class="light">Case board <span class="zh" style="font-size:70px">案件板</span></h2><span class="pill">Tap a card ✔</span></div>
+<div class="grid g4" id="slots">
+<div class="slot" data-k="0"><span style="font-size:80px">🔍</span>1 · Find Clues<span class="zh sm">找線索</span><span class="stamp">FOUND!</span></div>
+<div class="slot" data-k="1"><span style="font-size:80px">⚖️</span>2 · True or Not?<span class="zh sm">對不對？</span><span class="stamp">WON!</span></div>
+<div class="slot" data-k="2"><span style="font-size:80px">🏘️</span>3 · Lock the Town<span class="zh sm">鎖住小鎮</span><span class="stamp">LOCKED!</span></div>
+<div class="slot" data-k="3"><span style="font-size:80px">📁</span>4 · We Did It!<span class="zh sm">完成！</span><span class="stamp">DONE!</span></div></div>
+<div><span class="pill" style="font-size:38px">Our Clues · 我們的線索</span><div class="grid g3" id="factBoard" style="margin-top:34px;gap:30px 40px"></div></div></section>
+
+<!-- 3 REVIEW: one picture per slide; Start → 3,2,1 FREEZE; next slide shows answer -->
+<section class="s sun" data-part="-1" data-cd="3" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 1 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#grandpa"/></svg><div style="font-size:72px">Grandpa smokes.</div><div class="zh" style="font-size:50px">爺爺抽菸</div></div>
+<div class="row" style="justify-content:center;gap:30px;min-height:150px"><button class="btn b cd-start" style="font-size:52px;padding:18px 50px">▶ Start</button><span class="p cd-wrap" style="display:none;align-items:center;gap:30px">Fingers up… <span class="cd" style="font-family:'Baloo 2';font-size:120px;line-height:1;color:var(--red);min-width:90px">3</span></span></div>
+<div class="cd-freeze hide"><span class="burst">FREEZE!<span class="zh">停！</span></span></div></section>
+<section class="s sun" data-part="-1" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 1 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#grandpa"/></svg><div style="font-size:72px">Grandpa smokes.</div><div class="zh" style="font-size:50px">爺爺抽菸</div><span class="burst show" style="position:absolute;right:-60px;top:-60px;font-size:150px;padding:40px 80px;background:#ef4b4b;color:#fff">1!</span></div>
+<p class="p" style="text-align:center;min-height:150px;display:flex;align-items:center;justify-content:center">👀 The answer is <span style="color:var(--red);font-family:'Baloo 2';font-size:110px;margin:0 20px">1</span>! <span class="zh" style="margin-left:16px">答案是 1！</span></p></section>
+<section class="s sun" data-part="-1" data-cd="3" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 2 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#child"/></svg><div style="font-size:72px">The kid breathes it in.</div><div class="zh" style="font-size:50px">孩子吸到煙</div></div>
+<div class="row" style="justify-content:center;gap:30px;min-height:150px"><button class="btn b cd-start" style="font-size:52px;padding:18px 50px">▶ Start</button><span class="p cd-wrap" style="display:none;align-items:center;gap:30px">Fingers up… <span class="cd" style="font-family:'Baloo 2';font-size:120px;line-height:1;color:var(--red);min-width:90px">3</span></span></div>
+<div class="cd-freeze hide"><span class="burst">FREEZE!<span class="zh">停！</span></span></div></section>
+<section class="s sun" data-part="-1" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 2 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#child"/></svg><div style="font-size:72px">The kid breathes it in.</div><div class="zh" style="font-size:50px">孩子吸到煙</div><span class="burst show" style="position:absolute;right:-60px;top:-60px;font-size:150px;padding:40px 80px;background:#ef4b4b;color:#fff">2!</span></div>
+<p class="p" style="text-align:center;min-height:150px;display:flex;align-items:center;justify-content:center">👀 The answer is <span style="color:var(--red);font-family:'Baloo 2';font-size:110px;margin:0 20px">2</span>! <span class="zh" style="margin-left:16px">答案是 2！</span></p></section>
+<section class="s sun" data-part="-1" data-cd="3" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 3 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#sofa"/></svg><div style="font-size:72px">The sofa smells.</div><div class="zh" style="font-size:50px">沙發有煙味</div></div>
+<div class="row" style="justify-content:center;gap:30px;min-height:150px"><button class="btn b cd-start" style="font-size:52px;padding:18px 50px">▶ Start</button><span class="p cd-wrap" style="display:none;align-items:center;gap:30px">Fingers up… <span class="cd" style="font-family:'Baloo 2';font-size:120px;line-height:1;color:var(--red);min-width:90px">3</span></span></div>
+<div class="cd-freeze hide"><span class="burst">FREEZE!<span class="zh">停！</span></span></div></section>
+<section class="s sun" data-part="-1" style="gap:26px;padding-top:50px">
+<h2 style="font-size:80px">Show me! <span style="color:var(--blue)">1, 2 or 3?</span> <span class="zh" style="font-size:56px">比出 1、2、3！</span> <span class="pill" style="font-size:30px;vertical-align:middle">Picture 3 of 3</span></h2>
+<div class="panel c rv-pop" style="width:900px;align-self:center;padding:30px 40px"><svg style="width:100%;height:330px" viewBox="0 0 220 180"><use href="#sofa"/></svg><div style="font-size:72px">The sofa smells.</div><div class="zh" style="font-size:50px">沙發有煙味</div><span class="burst show" style="position:absolute;right:-60px;top:-60px;font-size:150px;padding:40px 80px;background:#ef4b4b;color:#fff">3!</span></div>
+<p class="p" style="text-align:center;min-height:150px;display:flex;align-items:center;justify-content:center">👀 The answer is <span style="color:var(--red);font-family:'Baloo 2';font-size:110px;margin:0 20px">3</span>! <span class="zh" style="margin-left:16px">答案是 3！</span></p></section>
+
+<!-- 4 DISGUISE -->
+<section class="s teal" data-part="-1">
+<div class="row" style="justify-content:space-between">
+<div style="flex:1"><h1 class="light" style="font-size:150px">Smoke has a<br>new trick!</h1><p class="p zh light" style="font-size:64px;margin-top:20px">煙怪有新把戲！</p>
+<button class="btn y" style="margin-top:40px" data-show="disg1 disg2">What is it? 是什麼？ 👀</button></div>
+<div style="position:relative;width:760px;height:640px">
+<svg class="bob" viewBox="0 0 200 150" style="position:absolute;width:640px;left:60px;top:40px"><use href="#cloud"/><use href="#glasses"/></svg>
+<svg id="disg1" class="hide" viewBox="0 0 120 60" style="position:absolute;width:420px;left:-40px;bottom:20px;transform:rotate(-10deg)"><use href="#vape"/></svg>
+<span id="disg2" class="burst hide" style="position:absolute;right:-10px;top:-10px;font-size:64px">A VAPE!</span>
+</div></div></section>
+
+<!-- 5 WORD 1 -->
+<section class="s sun" data-part="-1" style="align-items:center">
+<span class="pill">Word Flash 1 · 單字</span>
+<div class="flash"><svg viewBox="0 0 120 60"><use href="#vape"/></svg><div><div class="word" style="font-size:150px">e-cigarette</div><div class="word" style="font-size:120px;color:var(--blue)">= vape</div><div class="zh" style="font-size:90px">電子煙</div></div></div></section>
+
+<!-- 6 WORD 2 -->
+<section class="s sun" data-part="-1" style="align-items:center">
+<span class="pill">Word Flash 2 · 單字</span>
+<div class="flash" style="transform:rotate(1.5deg)"><svg viewBox="0 0 200 150" style="width:400px"><use href="#cloud"/><use href="#eyesSneak"/></svg><div><div class="word">myth</div><div class="zh" style="font-size:90px">迷思</div><p class="p">People say it, but it is <span style="color:var(--red)">NOT true</span>.<br><span class="zh">不是真的</span></p></div></div></section>
+
+<!-- 7 WORD 3 -->
+<section class="s sun" data-part="-1">
+<span class="pill" style="align-self:center">Word Flash 3 · 單字</span>
+<div class="grid g2" style="gap:60px">
+<div class="wall t" style="font-size:150px;padding:50px">TRUE<small style="font-size:60px">對 · 🧍 stand up</small></div>
+<div class="wall f" style="font-size:150px;padding:50px">NOT TRUE<small style="font-size:60px">不對 · 🪑 sit down</small></div></div></section>
+
+<!-- 8 PROBLEM -->
+<section class="s teal" data-part="-1">
+<span class="pill" style="align-self:flex-start">Who is right? · 誰對？</span>
+<div class="row" style="gap:80px">
+<svg viewBox="0 0 220 260" style="width:380px;flex:none"><use href="#girl"/></svg>
+<div class="bubble l" style="font-size:96px">“This is not smoke.”<span class="zh">「這不是煙。」</span></div></div>
+<div class="grid g2"><div class="wall t" style="font-size:64px">TRUE → 🧍 stand up</div><div class="wall f" style="font-size:64px">NOT TRUE → 🪑 sit down</div></div>
+<div class="row" style="justify-content:center;min-height:150px"><button class="btn y" data-show="need" id="needBtn">Who is right? 🤔</button><span id="need" class="burst hide" style="font-size:62px">Let’s find CLUES! <span class="zh" style="font-size:48px;margin-left:16px">找線索！</span></span></div></section>
+
+<!-- 9 DISCUSSION INTRO (replaces the station activities) -->
+<section class="s orange" data-part="0" style="align-items:center;text-align:center;gap:26px;padding-top:50px">
+<span class="pill">Let’s talk! · 一起討論</span>
+<h1 class="light" style="font-size:100px">What do we know about vapes?</h1>
+<p class="p zh light" style="font-size:60px">我們對電子煙知道什麼？</p>
+<div class="grid g3" style="gap:40px;width:1300px">
+<div class="panel c"><span class="icon">👀</span><div style="font-size:54px">Look</div><span class="zh sm">看圖</span></div>
+<div class="panel c"><span class="icon">🤔</span><div style="font-size:54px">Think</div><span class="zh sm">想一想</span></div>
+<div class="panel c"><span class="icon">🙋</span><div style="font-size:54px">Say</div><span class="zh sm">舉手說</span></div></div>
+<div class="burst" style="font-size:60px">Let’s find 6 clues! 🔍 <span class="zh" style="font-size:44px;margin-left:12px">找出六個線索</span></div></section>
+
+<!-- 9.1 CLUE 1 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 1 of 6 · 線索 1</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><svg viewBox="0 0 240 120" style="width:100%"><use href="#vape"/></svg><div style="font-size:120px;line-height:1">🔋⚡</div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 How does a vape work?<span class="zh">電子煙怎麼運作？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl0" data-fact="0">Show the clue 🔍</button><button class="btn sayb" data-say="A vape has a battery. It uses electricity.">🔊 Listen</button></div>
+</div></div>
+<div id="cl0" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 1 ✔</span><br>It has a <b>battery</b> 🔋.<br>It uses electricity.<br><span class="zh" style="font-size:42px;color:#555">電子煙有電池，用電。</span></div>
+</section>
+
+<!-- 9.2 CLUE 2 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 2 of 6 · 線索 2</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><svg viewBox="0 0 220 180" style="width:100%"><use href="#child"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 Who breathes the smoke?<span class="zh">誰會吸到煙？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl1" data-fact="1">Show the clue 🔍</button><button class="btn sayb" data-say="Friends and family breathe it too. This is second-hand smoke.">🔊 Listen</button></div>
+</div></div>
+<div id="cl1" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 2 ✔</span><br>Friends and family breathe it too.<br>This is <b>2nd-hand smoke</b>.<br><span class="zh" style="font-size:42px;color:#555">旁邊的人也會吸到：二手菸。</span></div>
+</section>
+
+<!-- 9.3 CLUE 3 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 3 of 6 · 線索 3</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><svg viewBox="0 0 220 180" style="width:100%"><use href="#sofa"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 Where does the smoke go?<span class="zh">煙跑去哪裡？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl2" data-fact="2">Show the clue 🔍</button><button class="btn sayb" data-say="It stays on the sofa, clothes and hair. This is third-hand smoke.">🔊 Listen</button></div>
+</div></div>
+<div id="cl2" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 3 ✔</span><br>It stays on the sofa, clothes and hair.<br>This is <b>3rd-hand smoke</b>.<br><span class="zh" style="font-size:42px;color:#555">煙留在沙發、衣服、頭髮上：三手菸。</span></div>
+</section>
+
+<!-- 9.4 CLUE 4 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 4 of 6 · 線索 4</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><svg viewBox="0 0 240 120" style="width:100%"><use href="#vape"/></svg><div style="font-size:120px;line-height:1">🍓🍬🍉</div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 Why does it smell sweet?<span class="zh">為什麼聞起來甜甜的？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl3" data-fact="3">Show the clue 🔍</button><button class="btn sayb" data-say="It has flavour. But it is still smoke!">🔊 Listen</button></div>
+</div></div>
+<div id="cl3" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 4 ✔</span><br>It has <b>flavour</b> 🍓.<br>But it is still smoke!<br><span class="zh" style="font-size:42px;color:#555">有香料，甜甜的，但還是煙！</span></div>
+</section>
+
+<!-- 9.5 CLUE 5 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 5 of 6 · 線索 5</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><svg viewBox="0 0 200 150" style="width:100%"><use href="#cloud"/><use href="#eyesAngry"/></svg><div style="font-size:120px;line-height:1">🧪</div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 What is inside a vape?<span class="zh">電子煙裡面有什麼？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl4" data-fact="4">Show the clue 🔍</button><button class="btn sayb" data-say="Nicotine and bad stuff. Nicotine makes you want more!">🔊 Listen</button></div>
+</div></div>
+<div id="cl4" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 5 ✔</span><br><b>Nicotine</b> and bad stuff.<br>Nicotine makes you want more!<br><span class="zh" style="font-size:42px;color:#555">有尼古丁和不好的東西。尼古丁會上癮！</span></div>
+</section>
+
+<!-- 9.6 CLUE 6 -->
+<section class="s orange" data-part="0" style="gap:24px;padding-top:50px">
+<div class="row" style="justify-content:space-between"><span class="pill">🔍 Clue 6 of 6 · 線索 6</span><span class="pill" style="background:var(--sun);color:var(--ink)">Let’s talk! · 一起討論</span></div>
+<div class="row" style="gap:60px;align-items:center">
+<div class="panel c" style="width:480px;flex:none;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px"><div style="font-size:200px;line-height:1">💥</div><svg viewBox="0 0 100 100" style="width:220px"><use href="#nosign"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:30px">
+<div class="bubble l" style="font-size:76px">🤔 Is a vape safe?<span class="zh">電子煙安全嗎？</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-show="cl5" data-fact="5">Show the clue 🔍</button><button class="btn sayb" data-say="No! It can go boom. Vapes are not allowed in Taiwan.">🔊 Listen</button></div>
+</div></div>
+<div id="cl5" class="note hide" style="font-size:50px;line-height:1.18;transform:rotate(-1deg);cursor:default;padding:20px 36px"><span style="font-family:'Baloo 2';font-size:46px;color:var(--red)">Clue 6 ✔</span><br>No! It can go <b>BOOM</b> 💥.<br>Vapes are <b>not allowed</b> in Taiwan.<br><span class="zh" style="font-size:42px;color:#555">會爆炸！在台灣，電子煙是違法的。</span></div>
+</section>
+
+<!-- 12 REPORT -->
+<section class="s cork" data-part="0">
+<div class="row" style="justify-content:space-between"><h2 class="light">Our 6 clues! <span class="zh" style="font-size:66px">我們的六個線索</span></h2></div>
+<div class="frame" style="align-self:flex-start;font-size:46px">📢 Read together! <span class="zh" style="font-size:40px">一起唸！</span> “Clue <b>1</b>: A vape has a battery.”</div>
+<div class="grid g3" id="clueGrid" style="gap:36px 44px"></div>
+<div class="row"><button class="btn r" data-stamp="0">🔍 Stamp: Clues FOUND!</button></div></section>
+
+<!-- 13 IS IT SMOKE -->
+<section class="s teal" data-part="0" style="align-items:center;text-align:center">
+<div class="row" style="gap:60px"><svg class="wig" viewBox="0 0 240 120" style="width:560px;transform:rotate(-8deg)"><use href="#vape"/></svg><h1 class="light">So… is it<br>smoke?</h1></div>
+<div style="min-height:240px"><span id="yes" class="burst hide" style="font-size:84px;padding:50px 110px">YES! A vape is smoke too! <span class="zh" style="font-size:54px;margin-left:20px">電子煙也是煙！</span></span></div>
+<button class="btn y" data-show="yes">Show ✨</button></section>
+
+<!-- 14 COURT -->
+<section class="s purple" data-part="1">
+<div class="row" style="justify-content:space-between"><h2 class="light">Myth Court! <span class="zh" style="font-size:66px">迷思法庭</span></h2><span style="font-size:150px">⚖️</span></div>
+<div class="grid g4" style="gap:36px">
+<div class="panel c"><span class="icon">🤔</span><div style="font-size:54px">Hmm?</div><span class="zh sm">想一想 · 10 秒</span></div>
+<div class="panel c"><span class="icon">👂</span><div style="font-size:54px">Listen</div><span class="zh sm">小組討論 · 30 秒</span></div>
+<div class="panel c"><span class="icon">🚶</span><div style="font-size:54px">Walk</div><span class="zh sm">走到 TRUE / NOT TRUE</span></div>
+<div class="panel c"><span class="icon">🗣️</span><div style="font-size:54px">Say why</div><span class="zh sm">說出原因</span></div></div>
+<div class="frame">“Not true! <b>Clue __</b> says ____.”</div></section>
+
+<section class="s purple" data-part="1" style="gap:30px">
+<div class="row" style="justify-content:space-between"><span class="pill">Myth 1 of 3 · 迷思 1 · Together! 一起做</span><span class="pill" style="background:var(--sun);color:var(--ink)">⚖️ Myth Court</span></div>
+<div class="row" style="gap:50px;align-items:center"><svg viewBox="0 0 200 150" style="width:330px;flex:none" class="wig"><use href="#cloud"/><use href="#eyesSneak"/></svg>
+<div class="bubble l" style="flex:1;font-size:80px">“It smells sweet, so it is not smoke.”<span class="zh">聞起來甜甜的，所以不是煙。</span></div></div>
+<div class="row" style="gap:24px"><button class="btn" data-timer="10" data-out="mt1">🤔 Hmm? 10s</button><button class="btn" data-timer="30" data-out="mt1">👂 Listen 30s</button><span id="mt1" style="font-family:'Baloo 2';font-size:110px;color:#fff;line-height:1;min-width:150px"></span>
+<button class="btn r" style="margin-left:auto" data-show="mv1">🔨 Verdict 判決</button></div>
+<div class="grid g2" style="position:relative"><div class="wall t">⬅ TRUE <small>對</small></div><div class="wall f">NOT TRUE ➡<small>不對</small></div>
+<div id="mv1" class="hide" style="position:absolute;inset:-30px 120px;display:flex;align-items:center;justify-content:center;gap:30px;background:var(--paper);border:8px solid var(--ink);border-radius:36px;box-shadow:14px 14px 0 var(--ink)"><span class="stamp" style="font-size:96px">NOT TRUE!</span><span style="font-size:54px;line-height:1.15">Sweet, but still smoke!<br><span style="color:var(--blue)">Clue 4</span></span></div></div></section>
+<section class="s purple" data-part="1" style="gap:30px">
+<div class="row" style="justify-content:space-between"><span class="pill">Myth 2 of 3 · 迷思 2</span><span class="pill" style="background:var(--sun);color:var(--ink)">⚖️ Myth Court</span></div>
+<div class="row" style="gap:50px;align-items:center"><svg viewBox="0 0 200 150" style="width:330px;flex:none" class="wig"><use href="#cloud"/><use href="#eyesSneak"/></svg>
+<div class="bubble l" style="flex:1;font-size:80px">“It is not so bad, so it is OK.”<span class="zh">比較不傷身，所以沒關係。</span></div></div>
+<div class="row" style="gap:24px"><button class="btn" data-timer="10" data-out="mt2">🤔 Hmm? 10s</button><button class="btn" data-timer="30" data-out="mt2">👂 Listen 30s</button><span id="mt2" style="font-family:'Baloo 2';font-size:110px;color:#fff;line-height:1;min-width:150px"></span>
+<button class="btn r" style="margin-left:auto" data-show="mv2">🔨 Verdict 判決</button></div>
+<div class="grid g2" style="position:relative"><div class="wall t">⬅ TRUE <small>對</small></div><div class="wall f">NOT TRUE ➡<small>不對</small></div>
+<div id="mv2" class="hide" style="position:absolute;inset:-30px 120px;display:flex;align-items:center;justify-content:center;gap:30px;background:var(--paper);border:8px solid var(--ink);border-radius:36px;box-shadow:14px 14px 0 var(--ink)"><span class="stamp" style="font-size:96px">NOT TRUE!</span><span style="font-size:54px;line-height:1.15">Vapes have bad stuff, like cigarettes.<br><span style="color:var(--blue)">Clue 5</span></span></div></div></section>
+<section class="s purple" data-part="1" style="gap:30px">
+<div class="row" style="justify-content:space-between"><span class="pill">Myth 3 of 3 · 迷思 3</span><span class="pill" style="background:var(--sun);color:var(--ink)">⚖️ Myth Court</span></div>
+<div class="row" style="gap:50px;align-items:center"><svg viewBox="0 0 200 150" style="width:330px;flex:none" class="wig"><use href="#cloud"/><use href="#eyesSneak"/></svg>
+<div class="bubble l" style="flex:1;font-size:80px">“It helps people stop smoking.”<span class="zh">可以幫助戒菸。</span></div></div>
+<div class="row" style="gap:24px"><button class="btn" data-timer="10" data-out="mt3">🤔 Hmm? 10s</button><button class="btn" data-timer="30" data-out="mt3">👂 Listen 30s</button><span id="mt3" style="font-family:'Baloo 2';font-size:110px;color:#fff;line-height:1;min-width:150px"></span>
+<button class="btn r" style="margin-left:auto" data-show="mv3">🔨 Verdict 判決</button></div>
+<div class="grid g2" style="position:relative"><div class="wall t">⬅ TRUE <small>對</small></div><div class="wall f">NOT TRUE ➡<small>不對</small></div>
+<div id="mv3" class="hide" style="position:absolute;inset:-30px 120px;display:flex;align-items:center;justify-content:center;gap:30px;background:var(--paper);border:8px solid var(--ink);border-radius:36px;box-shadow:14px 14px 0 var(--ink)"><span class="stamp" style="font-size:96px">NOT TRUE!</span><span style="font-size:54px;line-height:1.15">No! It is not safe.<br><span style="color:var(--blue)">Clue 5 · 6</span></span></div></div></section>
+
+
+<!-- 18 AD -->
+<section class="s purple" data-part="1">
+<h2 class="light">Who made this ad? <span class="zh" style="font-size:66px">誰做的廣告？</span></h2>
+<div class="row" style="align-items:stretch;gap:60px">
+<div class="panel c" style="flex:1;background:linear-gradient(135deg,#ffc6e3,#bdeeff 60%,#fff3a8);transform:rotate(-2deg)">
+<div style="font-family:'Baloo 2';font-size:92px;color:#e0408a;line-height:1">✨ SWEET BERRY ✨</div>
+<svg viewBox="0 0 120 60" style="width:420px;margin:10px 0"><use href="#vape"/></svg>
+<div style="font-family:'Baloo 2';font-size:70px">So cool! So fun! 🍓</div><div style="font-size:28px;color:#555">fake ad, just for class</div></div>
+<div style="flex:1.1;display:flex;flex-direction:column;gap:28px;justify-content:center">
+<div class="frame">Who made it? <span class="zh">誰做的？</span><span id="a1" class="hide" style="color:var(--red)"> → A company. 🏢</span></div>
+<div class="frame">Is it pretty? <span class="zh">漂亮嗎？</span><span id="a2" class="hide" style="color:var(--red)"> → Yes!</span></div>
+<div class="frame">Why? <span class="zh">為什麼？</span><span id="a3" class="hide" style="color:var(--red)"> → They want your money! 💰</span></div>
+<div class="row" style="gap:24px"><button class="btn y" data-step="a1 a2 a3">Next answer</button><button class="btn r" data-stamp="1">⚖️ Stamp: Court WON!</button></div></div></div></section>
+
+<!-- 19 RUN -->
+<section class="s green" data-part="2">
+<div class="row" style="justify-content:space-between">
+<div style="flex:1"><h1 class="light" style="font-size:140px">Smoke lost!</h1><p class="p light" style="font-size:62px;margin-top:24px">He runs away to hide.</p><div class="burst" style="font-size:66px;margin-top:30px">Where can he NOT go?</div><p class="p zh light" style="margin-top:20px">哪裡是他不能去的地方？</p></div>
+<div style="position:relative;width:700px;height:640px"><div class="bob" style="position:absolute;width:600px;right:0;top:60px"><svg viewBox="0 0 200 150" style="width:100%;transform:scaleX(-1)"><use href="#cloud"/><use href="#eyesWorry"/></svg></div>
+<svg viewBox="0 0 100 40" style="position:absolute;left:0;top:250px;width:200px"><path d="M10 8h80M0 20h90M14 32h76" stroke="#1d1b2f" stroke-width="5" stroke-linecap="round"/></svg>
+<div style="position:absolute;bottom:0;left:0;right:0;font-size:92px;text-align:center;white-space:nowrap">🏥🏫🚌📚⛽</div></div></div></section>
+
+<!-- 20 SIGN -->
+<section class="s green" data-part="2" style="align-items:center">
+<span class="pill">Word Flash 4 · 單字</span>
+<div class="flash"><svg viewBox="0 0 100 100" style="width:380px" class="wig"><use href="#nosign"/></svg><div><div class="word" style="font-size:150px">no-smoking<br>sign</div><div class="zh" style="font-size:90px">禁菸標誌</div></div></div></section>
+
+<!-- 21 PLACES -->
+<section class="s green" data-part="2">
+<span class="pill" style="align-self:flex-start">No-smoking places · 禁菸場所</span>
+<div class="grid g4" style="gap:40px">
+<div class="panel c say" data-say="library" role="button" tabindex="0"><span class="spk">🔊</span><span class="icon" style="font-size:150px">📚</span><div style="font-size:66px;font-family:'Baloo 2'">library</div><span class="zh" style="font-size:48px">圖書館</span><div class="sm">📖 open a book</div></div>
+<div class="panel c say" data-say="hospital" role="button" tabindex="0"><span class="spk">🔊</span><span class="icon" style="font-size:150px">🏥</span><div style="font-size:66px;font-family:'Baloo 2'">hospital</div><span class="zh" style="font-size:48px">醫院</span><div class="sm">➕ make a cross</div></div>
+<div class="panel c say" data-say="bus" role="button" tabindex="0"><span class="spk">🔊</span><span class="icon" style="font-size:150px">🚌</span><div style="font-size:66px;font-family:'Baloo 2'">bus</div><span class="zh" style="font-size:48px">公車</span><div class="sm">🛞 turn the wheel</div></div>
+<div class="panel c say" data-say="gas station" role="button" tabindex="0"><span class="spk">🔊</span><span class="icon" style="font-size:150px">⛽</span><div style="font-size:66px;font-family:'Baloo 2';white-space:nowrap;letter-spacing:-2px">gas station</div><span class="zh" style="font-size:48px">加油站</span><div class="sm">⛽ hold the pump</div></div></div>
+<h2 class="light" style="font-size:80px;text-align:center">No smoking here! Smoke can’t come in!</h2></section>
+
+<!-- 22 TOWN -->
+<section class="s green" data-part="2" style="gap:26px">
+<div class="row" style="justify-content:space-between"><h2 class="light" style="font-size:86px">Lock the town! <span class="zh" style="font-size:60px">鎖住小鎮！</span></h2><div class="frame" style="font-size:46px">“No smoking at the <b>____</b>.”</div></div>
+<div class="map" id="map">
+<div class="road" style="left:0;right:0;top:290px;height:70px"></div><div class="road v" style="top:0;bottom:0;left:600px;width:70px"></div><div class="road v" style="top:0;bottom:0;left:1170px;width:70px"></div>
+</div>
+<div class="row" style="justify-content:space-between"><div class="pill" id="townMsg" style="font-size:40px"></div><button class="btn" id="townReset" style="font-size:30px;padding:8px 24px">Reset</button></div></section>
+
+<!-- 23 IPAD -->
+<section class="s green" data-part="2">
+<h2 class="light">Lock the whole town <span class="zh" style="font-size:66px">鎖住整個小鎮</span></h2>
+<div class="grid g2" style="gap:60px">
+<div class="panel"><span class="icon">📱🗺️</span><div style="font-size:60px;font-family:'Baloo 2'">No-Smoke Map game</div><p class="p">⭐ Level 1: Put the signs. Say and record.<br>🎨 Level 2: Draw, write, say and record.</p><p class="p zh" style="font-size:40px;color:#555">用 iPad 玩禁菸地圖：放標誌、畫圖、錄音。</p></div>
+<div class="panel" style="background:#fff4a8"><span class="icon">📸⚡</span><div style="font-size:60px;font-family:'Baloo 2'">All done?</div><p class="p">Find a no-smoking sign at school. Take a photo or draw it!</p><div class="frame" style="font-size:42px;margin-top:16px">“I see a no-smoking sign at the <b>____</b>.”</div></div></div>
+<div class="row"><button class="btn r" data-stamp="2">🏘️ Stamp: Town LOCKED!</button></div></section>
+
+<!-- 24 LINE UP -->
+<section class="s red" data-part="3">
+<div class="row" style="justify-content:space-between"><h2 class="light">Smoke can’t hide!</h2><svg viewBox="0 0 200 150" style="width:330px" class="wig"><use href="#cloud"/><use href="#eyesWorry"/></svg></div>
+<p class="p light">📱 Screen down · 🚶 Line up · 🤫 Say it to a friend <span class="zh">排隊，小聲練習</span></p>
+<div class="frame">❌ Not true! A <b>vape</b> is smoke too.</div>
+<div class="frame">🧪 It is a <b>myth</b>. Vapes have <b>bad stuff</b>.</div>
+<div class="frame">🚫 No smoking at the <b>library</b> / <b>hospital</b> / <b>bus</b>.</div></section>
+
+<!-- 25 KICK -->
+<section class="s red" data-part="3">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 class="light" style="font-size:120px">Kick It Out! 👟</h2><div class="panel c" style="padding:20px 34px"><div style="font-family:'Baloo 2';font-size:120px;line-height:1" id="kickN">0</div><div class="sm">kids said it · of <input class="cls" id="classSize" type="number" min="1" max="60" value="24" aria-label="Class size"></div></div></div>
+<div style="position:relative;height:420px">
+<svg id="kickSmoke" viewBox="0 0 200 150" style="position:absolute;width:520px;left:50%;top:0;margin-left:-260px;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .5s"><use href="#cloud"/><use id="kickFace" href="#eyesAngry"/></svg></div>
+<div class="row" style="justify-content:space-between"><div class="row" style="gap:24px"><button class="btn y" id="kickAdd" style="font-size:60px;padding:20px 60px">+1 KICK! 👟</button><button class="btn" id="kickUndo">−1</button></div>
+<div class="row" style="gap:20px"><span class="p light">No-Shield</span><div class="shield" id="shield"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div></section>
+
+<!-- 26 CLOSED -->
+<section class="s blue" data-part="3">
+<div class="confetti" id="conf"></div>
+<div class="row" style="justify-content:space-between"><span class="stamp" style="font-size:170px;background:#fff">CASE CLOSED!</span><svg viewBox="0 0 200 150" style="width:380px"><use href="#cloud"/><use href="#eyesDizzy"/></svg></div>
+<div class="grid g4" style="gap:30px">
+<div class="panel" style="font-size:50px">1 · Smoke hid in a <b style="color:var(--blue)">vape</b>.</div><div class="panel" style="font-size:50px">2 · We found the <b style="color:var(--blue)">facts</b>.</div><div class="panel" style="font-size:50px">3 · We beat the <b style="color:var(--blue)">myths</b>.</div><div class="panel" style="font-size:50px">4 · We locked the <b style="color:var(--blue)">town</b>.</div></div>
+<div class="row" style="justify-content:space-between"><h2 class="light" style="font-size:92px">“My body! I say NO!” 🙅</h2><button class="btn y" id="party">🎉</button></div>
+<p class="p light">❓ Write one question on the Wonder Wall. <span class="zh">在好奇牆寫一個新問題。</span></p></section>
+
+<div id="nav"><button class="btn" id="fs" title="Full screen">⛶</button><button class="btn" id="prev">◀</button><button class="btn" id="next">▶</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id), stage=$('stage'), slides=[...document.querySelectorAll('.s')];
+slides.forEach(s=>{const d=document.createElement('div');d.className='smoke';d.innerHTML=Array.from({length:16},(_,i)=>{const dur=12+Math.random()*12;return `<i class="puff" style="--c:${i%3?'255,255,255':'150,158,172'};--x:${Math.random()*100-10}%;--w:${280+Math.random()*420}px;--d:${dur}s;--dl:${-Math.random()*dur}s;--sx:${(Math.random()*2-1)*260}px"></i>`}).join('');s.prepend(d)});
+const fit=()=>stage.style.setProperty('--k',Math.min(innerWidth/1920,innerHeight/1080));
+addEventListener('resize',fit);fit();
+let cur=0;
+let cdIv=null;
+const runCd=sl=>{clearInterval(cdIv);cdIv=null;if(!sl.dataset.cd)return;const cd=sl.querySelector('.cd'),fz=sl.querySelector('.cd-freeze'),w=sl.querySelector('.cd-wrap'),bt=sl.querySelector('.cd-start');
+  bt.style.display='';w.style.display='none';fz.classList.add('hide');fz.classList.remove('show');
+  bt.onclick=()=>{let n=+sl.dataset.cd;bt.style.display='none';w.style.display='flex';cd.textContent=n;
+    const bump=()=>{cd.classList.remove('tick');void cd.offsetWidth;cd.classList.add('tick')};bump();beep(600,.12);
+    clearInterval(cdIv);cdIv=setInterval(()=>{n--;if(n>0){cd.textContent=n;bump();beep(600,.12)}else{clearInterval(cdIv);cdIv=null;w.style.display='none';fz.classList.remove('hide');fz.classList.add('show');beep(880,.35,2,'triangle')}},1000)}};
+const go=i=>{cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  try{location.hash='s'+(cur+1)}catch(e){};runCd(slides[cur])};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==='f')fs()});
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};$('fs').onclick=fs;
+let ac;const beep=(f=880,d=.25,n=1,type='sine')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*(d+.06);o.type=type;o.frequency.value=f*(1+k*.25);o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}}catch(e){}};
+const party=()=>{const c=$('conf');c.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffd23f','#ef4b4b','#3fb565','#fff','#7b4bd6'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`).join('');beep(523,.15,4,'triangle')};
+$('party').onclick=party;
+// read place words aloud
+const speak=el=>{if(window.Scan2Play&&window.parent!==window){Scan2Play.speak({text:el.dataset.say,rate:.8});el.classList.add('talking');setTimeout(()=>el.classList.remove('talking'),1500);return}try{const u=new SpeechSynthesisUtterance(el.dataset.say);u.lang='en-US';u.rate=.8;
+  const v=speechSynthesis.getVoices().find(v=>/^en(-|_)US/i.test(v.lang));if(v)u.voice=v;
+  document.querySelectorAll('.say.talking').forEach(x=>x.classList.remove('talking'));el.classList.add('talking');
+  u.onend=u.onerror=()=>el.classList.remove('talking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+document.querySelectorAll('.say').forEach(el=>{el.onclick=()=>speak(el);el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();speak(el)}}});
+// stamps
+const stamps=[0,0,0,0];
+const paint=()=>document.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',!!stamps[+el.dataset.k]));
+const stamp=k=>{if(!stamps[k]){stamps[k]=1;paint();beep(392,.18,3,'triangle')}};
+document.querySelectorAll('.slot').forEach(el=>el.onclick=()=>{const k=+el.dataset.k;stamps[k]=stamps[k]?0:1;paint();if(stamps[k])beep(392,.18,2,'triangle')});
+document.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>stamp(+b.dataset.stamp));
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{b.dataset.show.split(' ').forEach(id=>{$(id).classList.remove('hide');$(id).classList.add('show')});beep(660,.15,2)});
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const n=b.dataset.step.split(' ').find(id=>$(id).classList.contains('hide'));if(n){$(n).classList.replace('hide','show');beep(700,.12)}});
+document.querySelectorAll('[data-rev]').forEach(c=>c.onclick=()=>{const r=c.querySelector('.hide,.show');r.classList.toggle('hide');r.classList.toggle('show');beep(600,.12)});
+// clues
+const clues=[{"en": "A vape has a <strong>battery</strong> 🔋.", "zh": "電子煙用電。"}, {"en": "Friends breathe it too: <strong>2nd-hand smoke</strong>.", "zh": "別人會吸到：二手菸。"}, {"en": "It stays on the sofa: <strong>3rd-hand smoke</strong>.", "zh": "煙留在沙發上：三手菸。"}, {"en": "It smells <strong>sweet</strong>. It is still smoke!", "zh": "甜甜的，還是煙。"}, {"en": "Vapes have <strong>nicotine</strong> and bad stuff.", "zh": "有尼古丁和不好的東西。"}, {"en": "A vape can go <strong>BOOM</strong> 💥. Not OK in Taiwan!", "zh": "會爆炸。在台灣違法。"}], facts=[0,0,0,0,0,0];
+$('clueGrid').innerHTML=clues.map((c,i)=>`<button class="note off" data-c="${i}"><span style="font-family:'Baloo 2';font-size:44px">Clue ${i+1}</span><br>${c.en}<br><span class="zh" style="font-size:30px;color:#555">${c.zh}</span></button>`).join('');
+const paintFacts=()=>{$('factBoard').innerHTML=clues.map((c,i)=>`<div class="note${facts[i]?'':' off'}" style="font-size:34px;cursor:default"><b>${i+1}</b> · ${c.en}</div>`).join('');document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('off',!facts[+b.dataset.c]))};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;facts[i]=facts[i]?0:1;paintFacts();if(facts[i])beep(780,.12,2)});paintFacts();
+// discussion: showing a clue lights it on the case board and the recap
+document.querySelectorAll('[data-fact]').forEach(b=>b.addEventListener('click',()=>{facts[+b.dataset.fact]=1;paintFacts()}));
+document.querySelectorAll('.sayb').forEach(el=>el.onclick=()=>speak(el));
+// small timers
+document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{const out=$(b.dataset.out);let t=+b.dataset.timer;clearInterval(out._iv);out.textContent=t;beep(600,.08);out._iv=setInterval(()=>{t--;out.textContent=t>0?t:'⏰';if(t<=0){clearInterval(out._iv);beep(880,.3,2)}},1000)});
+// town map
+const places=[['🏫','school','學校',70,40],['🚌','bus','公車',720,40],['🚇','MRT','捷運',1290,40],['🏥','hospital','醫院',70,380],['📚','library','圖書館',720,380],['⛽','gas station','加油站',1290,380]];
+const locked=new Set();
+$('map').insertAdjacentHTML('beforeend',places.map((p,i)=>`<button class="bld" data-p="${i}" style="left:${p[3]}px;top:${p[4]}px"><svg class="peek" viewBox="0 0 200 150"><use href="#cloud"/><use href="#eyesSneak"/></svg><span class="em">${p[0]}</span>${p[1]}<br><span class="zh" style="font-size:30px">${p[2]}</span><svg class="no" viewBox="0 0 100 100"><use href="#nosign"/></svg></button>`).join(''));
+const paintTown=()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',locked.has(+b.dataset.p)));const n=6-locked.size;$('townMsg').textContent=n?`Smoke is in ${n} place${n>1?'s':''}! 煙怪還躲在 ${n} 個地方`:'🎉 Town LOCKED! Smoke can’t hide!'};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(locked.has(i))return;locked.add(i);beep(500,.1,2,'square');paintTown();if(locked.size===6)stamp(2)});
+$('townReset').onclick=()=>{locked.clear();paintTown()};paintTown();
+// kick
+let kicks=0;
+const paintKick=()=>{const total=Math.max(1,+$('classSize').value||24),p=Math.min(1,kicks/total);$('kickN').textContent=kicks;
+  $('kickSmoke').style.transform=`translate(${p*620}px,${-p*260}px) rotate(${p*540}deg) scale(${1-p*.75})`;$('kickSmoke').style.opacity=1-p*.8;
+  $('kickFace').setAttribute('href',p>=1?'#eyesDizzy':p>.4?'#eyesWorry':'#eyesAngry');
+  const done=kicks>=total;document.querySelectorAll('#shield i')[1].classList.toggle('on',done);if(done&&!stamps[3]){stamp(3)}};
+$('kickAdd').onclick=()=>{kicks++;beep(300+kicks*12,.12,1,'square');paintKick()};$('kickUndo').onclick=()=>{kicks=Math.max(0,kicks-1);paintKick()};$('classSize').oninput=paintKick;paintKick();
+paint();
+const h=parseInt((location.hash||'').replace('#s',''),10);go(h>0?h-1:0);
+}
+</script>
+</body></html>
