@@ -11,7 +11,7 @@
 html,body{margin:0;height:100%;background:#eef8f6;overflow:hidden;font-family:"Nunito","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;background:radial-gradient(circle at 85% 10%,#e9fbf6 0,#f6fcfb 40%,#e8f5f2 100%);overflow:hidden}
 .zh{display:none;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-weight:700;color:#c2453a}
-body.zhon .zh,.showzh .zh{display:block}
+body.zh .zh,.showzh .zh{display:block}
 .py{display:none;font-family:system-ui,sans-serif;font-weight:600;font-size:.62em;color:#8a6d00;letter-spacing:.02em}
 body.teacher .py{display:block}
 button{font-family:inherit;cursor:pointer;border:0}
@@ -2416,7 +2416,7 @@ $('dlgOk').onclick=()=>{st.names[st.cls]=$('dlgTxt').value.split('\n').map(s=>s.
 $('dlgReset').onclick=()=>{st.stars[st.cls]={};st.exit&&(st.exit[st.cls]={});save();renderTop3();renderDone()};
 
 /* ---------- toggles ---------- */
-$('bZh').onclick=()=>{document.body.classList.toggle('zhon');$('bZh').classList.toggle('on')};
+$('bZh').onclick=()=>{document.body.classList.toggle('zh');$('bZh').classList.toggle('on')};
 $('bT').onclick=()=>{document.body.classList.toggle('teacher');$('bT').classList.toggle('on')};
 $('bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 
